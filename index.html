@@ -567,35 +567,56 @@
       position: absolute;
       inset: 0;
       transform-origin: left center;
-      transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
       will-change: transform, opacity;
       cursor: pointer;
     }
 
     .book-sheet.flipped {
-      transform: rotateY(-178deg);
+      transform: rotateY(-105deg);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .book-face {
       position: absolute;
       inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
       border-radius: 6px 18px 18px 6px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
     }
 
-    .book-front {
-      transform: rotateY(0deg) translateZ(1px);
-      transition: visibility 0s linear 0s;
+    .book-left-page {
+      position: absolute;
+      right: 100%;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px 6px 6px 18px;
+      background: linear-gradient(135deg, #fdf3f8, #f8e4ef);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #a66389;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      text-align: center;
+      border-right: 4px solid rgba(214, 28, 114, 0.15);
+      box-shadow: -8px 14px 36px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(12px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      cursor: pointer;
+      z-index: 10;
     }
 
-    .book-sheet.flipped .book-front {
-      visibility: hidden;
-      transition: visibility 0s linear 0.25s;
+    .book-wrapper.is-open .book-left-page {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
     }
 
     /* ================= STAGE 5: CREATOR PHOTO & QUOTE ================= */
@@ -738,7 +759,7 @@
         font-size: 0.78rem;
       }
 
-      .book-back {
+      .book-left-page {
         padding: 14px 10px;
         font-size: 0.82rem;
       }
@@ -1536,6 +1557,7 @@
         <h2 class="gallery-heading">Memory Kamu Prit</h2>
         <p class="gallery-sub">Usap atau klik buku untuk membalik halaman</p>
         <div id="book-wrapper" class="book-wrapper">
+          <div id="book-left-page" class="book-left-page"></div>
           <div id="memory-book" class="book"></div>
           <div id="book-collage-layer" class="book-collage-layer">
             <div id="heart-collage-area" class="heart-collage-area"></div>
@@ -2484,6 +2506,15 @@
         bookWrap.classList.toggle('is-open', currentBookPage > 0);
       }
 
+      const leftPage = document.getElementById('book-left-page');
+      if (leftPage) {
+        if (currentBookPage >= totalBookSheets && totalBookSheets > 0) {
+          leftPage.innerHTML = '<div>Terima kasih sudah membaca setiap halaman kenangan kita.<br><br><small style="opacity:0.75;">Usap atau klik untuk membalik kembali</small></div>';
+        } else {
+          leftPage.innerHTML = '<div>Every moment with you is my favorite memory</div>';
+        }
+      }
+
       const collageLayer = document.getElementById('book-collage-layer');
       const quoteWrap = document.getElementById('go-quote-wrap');
       if (collageLayer) {
@@ -2613,21 +2644,10 @@
           });
         }
 
-        const back = document.createElement('div');
-        back.className = 'book-face book-back';
-        back.innerHTML = idx === totalBookSheets - 1
-          ? '<div>Terima kasih sudah membaca setiap halaman kenangan kita.<br><br><small style="opacity:0.75;">Usap atau klik untuk membalik kembali</small></div>'
-          : '<div>Every moment with you is my favorite memory</div>';
-
         sheet.appendChild(front);
-        sheet.appendChild(back);
 
         sheet.addEventListener('click', () => {
-          if (sheet.classList.contains('flipped')) {
-            currentBookPage = idx;
-          } else {
-            currentBookPage = idx + 1;
-          }
+          currentBookPage = idx + 1;
           updateBookState();
         });
 
@@ -2812,6 +2832,11 @@
       renderQuoteStageContent();
       startFloatingHeartsBg();
     }
+
+    document.getElementById('book-left-page').addEventListener('click', (e) => {
+      e.stopPropagation();
+      flipBook(-1);
+    });
 
     document.getElementById('go-quote-btn').addEventListener('click', () => {
       goToQuoteStage();
