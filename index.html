@@ -1350,14 +1350,9 @@
     <div class="card-container" style="align-items:center;">
       <section class="gallery-section">
         <h2 class="gallery-heading">Memory Kamu Prit</h2>
-        <p class="gallery-sub">Klik buku atau tombol di bawah untuk membalik halaman</p>
+        <p class="gallery-sub">Usap atau klik buku untuk membalik halaman</p>
         <div id="book-wrapper" class="book-wrapper">
           <div id="memory-book" class="book"></div>
-        </div>
-        <div class="book-controls">
-          <button id="book-prev-btn" class="book-nav-btn">‹ Sebelumnya</button>
-          <span id="book-indicator" class="book-indicator">Sampul</span>
-          <button id="book-next-btn" class="book-nav-btn">Berikutnya ›</button>
         </div>
       </section>
 
@@ -2286,21 +2281,6 @@
       if (bookWrap) {
         bookWrap.classList.toggle('is-open', currentBookPage > 0 && currentBookPage < totalBookSheets);
       }
-
-      const prevBtn = document.getElementById('book-prev-btn');
-      const nextBtn = document.getElementById('book-next-btn');
-      const indicator = document.getElementById('book-indicator');
-
-      prevBtn.disabled = currentBookPage <= 0;
-      nextBtn.disabled = currentBookPage >= totalBookSheets;
-
-      if (currentBookPage === 0) {
-        indicator.textContent = 'Sampul Depan';
-      } else if (currentBookPage >= totalBookSheets) {
-        indicator.textContent = 'Halaman Penutup';
-      } else {
-        indicator.textContent = `Halaman ${currentBookPage} / ${Math.max(1, totalBookSheets - 1)}`;
-      }
     }
 
     function flipBook(delta) {
@@ -2311,8 +2291,39 @@
       }
     }
 
-    document.getElementById('book-prev-btn').addEventListener('click', () => flipBook(-1));
-    document.getElementById('book-next-btn').addEventListener('click', () => flipBook(1));
+    // Swipe / drag support on book
+    (function setupBookSwipe() {
+      const wrap = document.getElementById('book-wrapper');
+      if (!wrap) return;
+      let startX = 0;
+      let isSwiping = false;
+      let suppressNextClick = false;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        startX = e.clientX;
+        isSwiping = true;
+      });
+
+      wrap.addEventListener('pointerup', (e) => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 35) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+          if (diff < 0) flipBook(1);
+          else flipBook(-1);
+        }
+      });
+
+      wrap.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }, true);
+    })();
 
     function renderCardContent() {
       document.getElementById('card-badge').textContent = config.cardBadge || 'Happy Level Up Day ✨';
