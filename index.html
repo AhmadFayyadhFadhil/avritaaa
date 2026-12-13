@@ -393,8 +393,8 @@
     /* ================= STAGE 3: ROMANTIC CARD & PHOTO COLLAGE ================= */
     #stage-card,
     #stage-book {
-      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
-      padding: 48px 16px 100px;
+      background: transparent;
+      padding: 64px 16px 100px;
     }
 
     #stage-book.active {
@@ -436,7 +436,8 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
+      z-index: 2;
     }
 
     .card-container {
@@ -641,8 +642,8 @@
     /* ================= STAGE 5: CREATOR PHOTO & QUOTE ================= */
     #stage-quote,
     #stage-quote-2 {
-      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
-      padding: 48px 18px 96px;
+      background: transparent;
+      padding: 64px 18px 96px;
     }
 
     #stage-quote.active,
@@ -3191,27 +3192,26 @@
       canvas.height = window.innerHeight;
 
       const sprites = [
+        createHeartSprite('#ff4da6'),
         createHeartSprite('#ff85c1'),
         createHeartSprite('#ffb3d9'),
         createFlowerSprite('#ffb3d9', '#fff7b2', 5),
         createFlowerSprite('#ffd6eb', '#ffd166', 5),
-        createFlowerSprite('#e0aaff', '#fff7b2', 5),
-        createGlowDotSprite('#ffd166'),
-        createGlowDotSprite('#ff85c1')
+        createGlowDotSprite('#ffd166')
       ];
 
-      const items = Array.from({ length: 42 }, (_, i) => {
+      const items = Array.from({ length: 48 }, (_, i) => {
         const sprite = sprites[i % sprites.length];
-        const isOrb = (i % sprites.length) >= 5;
+        const isOrb = (i % sprites.length) === 5;
         return {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: isOrb ? (Math.random() * 14 + 10) : (Math.random() * 14 + 14),
-          speed: Math.random() * 0.55 + 0.28,
-          alpha: isOrb ? (Math.random() * 0.4 + 0.2) : (Math.random() * 0.35 + 0.18),
+          size: isOrb ? (Math.random() * 14 + 12) : (Math.random() * 16 + 18),
+          speed: Math.random() * 0.9 + 0.45,
+          alpha: isOrb ? (Math.random() * 0.35 + 0.35) : (Math.random() * 0.38 + 0.42),
           sway: Math.random() * Math.PI * 2,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.015,
+          vrot: (Math.random() - 0.5) * 0.02,
           sprite
         };
       });
@@ -3224,12 +3224,12 @@
 
         for (let i = 0; i < items.length; i++) {
           const h = items[i];
-          h.y -= h.speed * dt;
-          h.sway += 0.018 * dt;
+          h.y += h.speed * dt;
+          h.sway += 0.02 * dt;
           h.rot += h.vrot * dt;
-          const x = h.x + Math.sin(h.sway) * 16;
-          if (h.y < -35) {
-            h.y = canvas.height + 35;
+          const x = h.x + Math.sin(h.sway) * 18;
+          if (h.y > canvas.height + 35) {
+            h.y = -35;
             h.x = Math.random() * canvas.width;
           }
           ctx.save();
