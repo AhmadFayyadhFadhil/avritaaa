@@ -42,7 +42,7 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
@@ -835,9 +835,27 @@
     }
 
     @media (max-width: 859px) {
+      #stage-sky {
+        padding: 46px 16px 80px;
+      }
+
+      #stage-card,
+      #stage-quote,
+      #stage-quote-2 {
+        padding: 72px 14px 100px;
+      }
+
       #stage-book.active {
         justify-content: flex-start;
-        padding: 36px 12px 110px;
+        padding: 72px 12px 110px;
+      }
+
+      .love-gate-box {
+        padding: 26px 18px;
+      }
+
+      .btn-love-yes {
+        max-width: 100%;
       }
 
       .book-wrapper {
@@ -1599,7 +1617,7 @@
   "cardTitle": "Happy Birthday, Alvrita Mylup.",
   "cardMessage": "Hai Alvrita sayang, selamat ulang tahun ya.\n\nTerima kasih sudah lahir ke dunia, bertahan sejauh ini, dan menjadi salah satu bagian paling indah yang pernah singgah di hidupku. Jujur, setiap hari yang aku lewati bareng kamu selalu punya ruang tersendiri - dari tawa-tawa receh sampai percakapan random yang rasanya cuma semesta kita berdua yang paham.\n\nDi usia yang baru ini, aku nggak minta banyak, selain melihat kamu selalu sehat, hatimu selalu tenang, dan bahagiamu nggak pernah berkurang sedikit pun. Semoga semua mimpi yang sedang kamu perjuangkan pelan-pelan menemukan jalannya untuk terwujud, dan semoga dunia selalu memperlakukan kamu selembut hatimu memperlakukan orang lain.\n\nKita mungkin nggak butuh label apa-apa untuk saling menjaga, tapi satu hal yang pasti: kamu adalah seseorang yang kehadirannya selalu aku syukuri. Jangan pernah capek sama aku yang kadang masih suka nyebelin ini ya, hehe.\n\nApa pun yang terjadi ke depannya, aku akan selalu jadi rumah yang siap dengerin cerita kamu dan ada di barisan paling depan buat ngedukung kamu. Selamat bertumbuh dan bersinar lebih terang lagi, Mylup.",
   "musicMode": "url",
-  "musicUrl": "serta-mulia.aac",
+  "musicUrl": "serta-mulia.aac?v=2",
   "musicTitle": "Serta Mulia - Sal Priadi",
   "musicStartTime": 0,
   "adminPin": "1234",
@@ -1993,7 +2011,11 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          return { ...base, ...JSON.parse(saved) };
+          const parsed = JSON.parse(saved);
+          if (parsed.musicUrl === 'serta-mulia.aac') {
+            parsed.musicUrl = 'serta-mulia.aac?v=2';
+          }
+          return { ...base, ...parsed };
         }
       } catch (e) {}
       return base;
