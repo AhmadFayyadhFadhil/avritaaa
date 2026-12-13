@@ -1277,6 +1277,9 @@
           <span>🎂✨💕</span>
         </div>
       </article>
+      <div id="continue-book-wrap" style="text-align:center; opacity:0; pointer-events:none; transform:translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease;">
+        <button id="continue-book-btn" class="btn-open-card">Lanjut gih cantik 💕</button>
+      </div>
     </div>
   </section>
 
@@ -1305,18 +1308,6 @@
 
   <!-- LOVE TRANSITION OVERLAY -->
   <canvas id="love-transition-canvas"></canvas>
-
-  <!-- POPUP SETELAH KETIKAN SELESAI -->
-  <div id="continue-book-modal" class="modal-backdrop">
-    <div class="love-gate-box">
-      <span class="love-gate-emoji">🥰💌</span>
-      <h2 class="love-gate-title">Udah selesai bacanya?</h2>
-      <p class="love-gate-sub">Masih ada buku kenangan spesial buat kamu nih ✨</p>
-      <div class="love-gate-actions">
-        <button id="continue-book-btn" class="btn-love-yes">Lanjut gih cantik 💕</button>
-      </div>
-    </div>
-  </div>
 
   <!-- BACKGROUND AUDIO (AUTOPLAY) -->
   <audio id="custom-audio" autoplay loop preload="auto"></audio>
@@ -2255,11 +2246,17 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-card').classList.add('active');
+      const btnWrap = document.getElementById('continue-book-wrap');
+      btnWrap.style.opacity = '0';
+      btnWrap.style.pointerEvents = 'none';
+      btnWrap.style.transform = 'translateY(12px)';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderCardContent();
       startFloatingHeartsBg();
       typeGreetingMessage(config.cardMessage || '', () => {
-        document.getElementById('continue-book-modal').classList.add('open');
+        btnWrap.style.opacity = '1';
+        btnWrap.style.pointerEvents = 'auto';
+        btnWrap.style.transform = 'translateY(0)';
       });
     }
 
@@ -2277,7 +2274,6 @@
     }
 
     document.getElementById('continue-book-btn').addEventListener('click', () => {
-      document.getElementById('continue-book-modal').classList.remove('open');
       playLoveTransition(() => {
         goToBookStage();
       });
