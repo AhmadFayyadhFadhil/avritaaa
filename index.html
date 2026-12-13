@@ -620,12 +620,14 @@
     }
 
     /* ================= STAGE 5: CREATOR PHOTO & QUOTE ================= */
-    #stage-quote {
+    #stage-quote,
+    #stage-quote-2 {
       background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
       padding: 48px 18px 96px;
     }
 
-    #stage-quote.active {
+    #stage-quote.active,
+    #stage-quote-2.active {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1470,6 +1472,10 @@
   "creatorQuote": "Nggak perlu nunggu momen besar buat bilang makasih. Cukup lihat kamu senyum dan bahagia hari ini aja, udah bikin hariku sempurna.",
   "creatorQuoteAuthor": "Fayyadh",
   "creatorButtonText": "Satu Lagi Dari Aku",
+  "creatorPhoto2": "",
+  "creatorQuote2": "Apa pun yang terjadi ke depannya, tetap jadi Alvrita yang ceria dan selalu bahagia ya.",
+  "creatorQuoteAuthor2": "Fayyadh",
+  "creatorButtonText2": "Satu Lagi",
   "photos": [
     {
       "src": "",
@@ -1583,6 +1589,23 @@
       </article>
       <div class="card-footer-actions">
         <button id="back-from-quote-btn" class="btn-secondary">‹ Kembali ke Buku</button>
+        <button id="go-quote-2-btn" class="btn-open-card" style="padding:11px 24px; font-size:0.95rem;">Satu Lagi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6: FOTO & QUOTES 2 -->
+  <section id="stage-quote-2" class="stage-scrollable">
+    <div class="card-container" style="align-items:center;">
+      <article class="quote-card">
+        <div class="quote-photo-frame">
+          <img id="quote-photo-img-2" src="" alt="Foto Pengirim 2" />
+        </div>
+        <blockquote id="quote-text-display-2" class="quote-text"></blockquote>
+        <div id="quote-author-display-2" class="quote-author"></div>
+      </article>
+      <div class="card-footer-actions">
+        <button id="back-from-quote-2-btn" class="btn-secondary">‹ Sebelumnya</button>
       </div>
     </div>
   </section>
@@ -1714,6 +1737,34 @@
             <div class="field-group">
               <label>Teks Tombol Lanjut di Buku</label>
               <input id="cfg-creator-btn" type="text" placeholder="Contoh: Satu Lagi Dari Aku" />
+            </div>
+
+            <hr style="border:none; border-top:1px dashed rgba(255,255,255,0.16); margin:6px 0;" />
+            <strong style="color:#ffd6eb; font-size:0.95rem;">Halaman Quote 2</strong>
+
+            <div class="field-group">
+              <label>Foto Kamu (Halaman 2)</label>
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <img id="cfg-creator-photo-preview-2" src="" alt="Preview 2" style="width:68px; height:68px; border-radius:12px; object-fit:cover; background:#0e0a18; border:1px solid rgba(255,255,255,0.16);" />
+                <label class="btn-primary" style="cursor:pointer; display:inline-block;">
+                  Upload Foto 2
+                  <input id="creator-photo-upload-input-2" type="file" accept="image/*" style="display:none;" />
+                </label>
+                <button id="creator-photo-clear-btn-2" class="btn-mini danger" type="button">Hapus Foto 2</button>
+              </div>
+              <input id="cfg-creator-photo-url-2" type="text" placeholder="Atau tempel URL foto 2 di sini (opsional)" style="margin-top:6px;" />
+            </div>
+            <div class="field-group">
+              <label>Quotes Dari Kamu (Halaman 2)</label>
+              <textarea id="cfg-creator-quote-2" placeholder="Tulis quotes kedua dari kamu..."></textarea>
+            </div>
+            <div class="field-group">
+              <label>Nama di Bawah Quote 2</label>
+              <input id="cfg-creator-author-2" type="text" placeholder="Contoh: Fayyadh" />
+            </div>
+            <div class="field-group">
+              <label>Teks Tombol Lanjut ke Quote 2</label>
+              <input id="cfg-creator-btn-2" type="text" placeholder="Contoh: Satu Lagi" />
             </div>
           </div>
 
@@ -1977,6 +2028,7 @@
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.remove('active');
 
       const canvas = document.getElementById('matrix-canvas');
       const ctx = canvas.getContext('2d');
@@ -2783,6 +2835,20 @@
       }
       if (txt) txt.textContent = config.creatorQuote ? `"${config.creatorQuote}"` : '';
       if (auth) auth.textContent = config.creatorQuoteAuthor ? `— ${config.creatorQuoteAuthor}` : '';
+
+      const btn2 = document.getElementById('go-quote-2-btn');
+      if (btn2) btn2.textContent = config.creatorButtonText2 || 'Satu Lagi';
+
+      const img2 = document.getElementById('quote-photo-img-2');
+      const txt2 = document.getElementById('quote-text-display-2');
+      const auth2 = document.getElementById('quote-author-display-2');
+      if (img2) {
+        img2.src = (config.creatorPhoto2 && config.creatorPhoto2.trim())
+          ? config.creatorPhoto2
+          : makePlaceholderPhoto(config.creatorQuoteAuthor2 || 'Foto Kamu 2', '#a663cc', 2);
+      }
+      if (txt2) txt2.textContent = config.creatorQuote2 ? `"${config.creatorQuote2}"` : '';
+      if (auth2) auth2.textContent = config.creatorQuoteAuthor2 ? `— ${config.creatorQuoteAuthor2}` : '';
     }
 
     function goToCardStage() {
@@ -2792,6 +2858,7 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-card').classList.add('active');
       const btnWrap = document.getElementById('continue-book-wrap');
       btnWrap.style.opacity = '0';
@@ -2814,6 +2881,7 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-book').classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       currentBookPage = 0;
@@ -2827,7 +2895,21 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-quote').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderQuoteStageContent();
+      startFloatingHeartsBg();
+    }
+
+    function goToQuoteStage2() {
+      currentStage = 'quote2';
+      document.getElementById('stage-matrix').classList.remove('active');
+      document.getElementById('stage-sky').classList.remove('active');
+      document.getElementById('stage-card').classList.remove('active');
+      document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderQuoteStageContent();
       startFloatingHeartsBg();
@@ -2844,6 +2926,14 @@
 
     document.getElementById('back-from-quote-btn').addEventListener('click', () => {
       goToBookStage();
+    });
+
+    document.getElementById('go-quote-2-btn').addEventListener('click', () => {
+      goToQuoteStage2();
+    });
+
+    document.getElementById('back-from-quote-2-btn').addEventListener('click', () => {
+      goToQuoteStage();
     });
 
     function renderInlineHeartCollage() {
@@ -2953,7 +3043,7 @@
           ctx.drawImage(sprite, x - h.size * 0.5, h.y - h.size * 0.5, h.size, h.size);
         }
         ctx.globalAlpha = 1;
-        if (currentStage === 'card' || currentStage === 'book' || currentStage === 'quote') {
+        if (currentStage === 'card' || currentStage === 'book' || currentStage === 'quote' || currentStage === 'quote2') {
           bgHeartsAnimId = requestAnimationFrame(draw);
         }
       }
@@ -3022,9 +3112,37 @@
       document.getElementById('cfg-creator-photo-preview').src = (draftConfig.creatorPhoto && draftConfig.creatorPhoto.trim())
         ? draftConfig.creatorPhoto
         : makePlaceholderPhoto('Foto Kamu', '#ff4da6', 1);
+      document.getElementById('cfg-creator-quote-2').value = draftConfig.creatorQuote2 || '';
+      document.getElementById('cfg-creator-author-2').value = draftConfig.creatorQuoteAuthor2 || '';
+      document.getElementById('cfg-creator-btn-2').value = draftConfig.creatorButtonText2 || 'Satu Lagi';
+      document.getElementById('cfg-creator-photo-url-2').value = (draftConfig.creatorPhoto2 && !draftConfig.creatorPhoto2.startsWith('data:')) ? draftConfig.creatorPhoto2 : '';
+      document.getElementById('cfg-creator-photo-preview-2').src = (draftConfig.creatorPhoto2 && draftConfig.creatorPhoto2.trim())
+        ? draftConfig.creatorPhoto2
+        : makePlaceholderPhoto('Foto Kamu 2', '#a663cc', 2);
       toggleMusicModeInputs();
       renderAdminPhotos();
     }
+
+    document.getElementById('creator-photo-upload-input-2').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        draftConfig.creatorPhoto2 = dataUrl;
+        document.getElementById('cfg-creator-photo-preview-2').src = dataUrl;
+        document.getElementById('cfg-creator-photo-url-2').value = '';
+        showToast('Foto 2 berhasil dimuat!');
+      } catch (err) {
+        showToast('Gagal memproses foto 2');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('creator-photo-clear-btn-2').addEventListener('click', () => {
+      draftConfig.creatorPhoto2 = '';
+      document.getElementById('cfg-creator-photo-url-2').value = '';
+      document.getElementById('cfg-creator-photo-preview-2').src = makePlaceholderPhoto('Foto Kamu 2', '#a663cc', 2);
+    });
 
     document.getElementById('creator-photo-upload-input').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -3187,6 +3305,13 @@
       const urlPhoto = document.getElementById('cfg-creator-photo-url').value.trim();
       if (urlPhoto) {
         draftConfig.creatorPhoto = urlPhoto;
+      }
+      draftConfig.creatorQuote2 = document.getElementById('cfg-creator-quote-2').value;
+      draftConfig.creatorQuoteAuthor2 = document.getElementById('cfg-creator-author-2').value.trim();
+      draftConfig.creatorButtonText2 = document.getElementById('cfg-creator-btn-2').value.trim() || 'Satu Lagi';
+      const urlPhoto2 = document.getElementById('cfg-creator-photo-url-2').value.trim();
+      if (urlPhoto2) {
+        draftConfig.creatorPhoto2 = urlPhoto2;
       }
     }
 
