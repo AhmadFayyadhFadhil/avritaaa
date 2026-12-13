@@ -33,7 +33,7 @@
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
       background: #07020a;
       color: #fff;
-      overflow-x: hidden;
+      overflow-x: clip;
       scroll-behavior: smooth;
     }
 
@@ -345,8 +345,7 @@
     #stage-card,
     #stage-book {
       background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
-      padding: 64px 18px 110px;
-      overflow-x: hidden;
+      padding: 48px 16px 100px;
     }
 
     #stage-book.active {
@@ -354,7 +353,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .typing-cursor {
@@ -394,11 +393,12 @@
     .card-container {
       position: relative;
       z-index: 3;
+      width: 100%;
       max-width: 860px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 36px;
+      gap: 28px;
     }
 
     .greeting-card {
@@ -469,6 +469,7 @@
 
     /* 3D Memory Book Album */
     .gallery-section {
+      width: 100%;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -491,11 +492,13 @@
 
     .book-wrapper {
       perspective: 1800px;
-      width: min(88vw, 390px);
-      height: 480px;
+      -webkit-perspective: 1800px;
+      width: min(86vw, 390px);
+      height: clamp(360px, 56vh, 470px);
       position: relative;
       margin: 0 auto;
       user-select: none;
+      touch-action: pan-y;
       transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
     }
 
@@ -505,18 +508,12 @@
       }
     }
 
-    @media (max-width: 859px) {
-      .book-sheet.flipped .book-back {
-        opacity: 0;
-        pointer-events: none;
-      }
-    }
-
     .book {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
 
     .book-sheet {
@@ -524,8 +521,9 @@
       inset: 0;
       transform-origin: left center;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      will-change: transform, opacity;
       cursor: pointer;
     }
 
@@ -537,9 +535,37 @@
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       border-radius: 6px 18px 18px 6px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (max-width: 859px) {
+      #stage-book.active {
+        justify-content: flex-start;
+        padding: 32px 14px 110px;
+      }
+
+      .book-sheet {
+        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      }
+
+      .book-sheet.flipped {
+        transform: rotateY(-100deg) scale(0.94);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .card-footer-actions {
+        gap: 10px;
+      }
+
+      .card-footer-actions .btn-secondary,
+      .card-footer-actions .btn-open-card {
+        padding: 10px 16px !important;
+        font-size: 0.86rem !important;
+      }
     }
 
     .book-back {
@@ -673,7 +699,7 @@
 
     .book-photo-wrap {
       width: 100%;
-      height: 315px;
+      height: clamp(200px, 34vh, 305px);
       border-radius: 10px;
       overflow: hidden;
       background: #f5ebf2;
