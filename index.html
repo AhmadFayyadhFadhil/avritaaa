@@ -1743,29 +1743,144 @@
       const columns = Math.ceil(canvas.width / fontSize);
       const drops = Array.from({ length: columns }, () => Math.random() * -30);
 
-      function drawMatrix() {
-        ctx.fillStyle = 'rgba(7, 2, 10, 0.14)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.font = `bold ${fontSize}px monospace`;
+      let lastMatrixStep = 0;
+      function drawMatrix(now) {
+        if (currentStage !== 'matrix') return;
+        if (now - lastMatrixStep >= 34) {
+          lastMatrixStep = now;
+          ctx.fillStyle = 'rgba(7, 2, 10, 0.16)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.font = `bold ${fontSize}px monospace`;
 
-        for (let i = 0; i < drops.length; i++) {
-          const text = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillStyle = Math.random() > 0.25 ? '#ff4da6' : '#ffb3d9';
-          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillStyle = Math.random() > 0.25 ? '#ff2e93' : '#ffb3d9';
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
 
-          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
           }
-          drops[i]++;
         }
-        if (currentStage === 'matrix') {
-          matrixAnimId = requestAnimationFrame(drawMatrix);
+        matrixAnimId = requestAnimationFrame(drawMatrix);
+      }
+      matrixAnimId = requestAnimationFrame(drawMatrix);
+
+      // Particle Morphing Engine for 3 -> 2 -> 1 -> HAPPY -> BIRTHDAY -> TO -> YOU -> [NAME] -> Filled Heart
+      const wordEl = document.getElementById('matrix-word');
+      if (wordEl) wordEl.style.display = 'none';
+
+      const POOL_SIZE = 340;
+      const dotPink = createGlowDotSprite('#ff2e93');
+      const dotSoft = createGlowDotSprite('#ffb3d9');
+      const particles = Array.from({ length: POOL_SIZE }, () => ({
+        x: Math.random() * hCanvas.width,
+        y: Math.random() * hCanvas.height,
+        tx: hCanvas.width / 2,
+        ty: hCanvas.height / 2,
+        size: Math.random() * 5 + 7,
+        sprite: Math.random() > 0.3 ? dotPink : dotSoft
+      }));
+
+      let isHeartMode = false;
+      function sampleTargetsFromOffscreen(drawFn, ow, oh, screenW, screenH, scaleMult) {
+        const oc = document.createElement('canvas');
+        oc.width = ow;
+        oc.height = oh;
+        const octx = oc.getContext('2d');
+        drawFn(octx, ow, oh);
+        const data = octx.getImageData(0, 0, ow, oh).data;
+        const pts = [];
+        const step = 3;
+        for (let y = 0; y < oh; y += step) {
+          for (let x = 0; x < ow; x += step) {
+            if (data[(y * ow + x) * 4 + 3] > 128) {
+              pts.push({
+                x: screenW / 2 + (x - ow / 2) * scaleMult,
+                y: screenH / 2 + (y - oh / 2) * scaleMult
+              });
+            }
+          }
+        }
+        if (!pts.length) return;
+        // Shuffle or evenly sample to POOL_SIZE
+        for (let i = pts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp;
+        }
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const p = pts[i % pts.length];
+          particles[i].tx = p.x;
+          particles[i].ty = p.y;
         }
       }
-      drawMatrix();
 
-      // Word sequence: 3 -> 2 -> 1 -> HAPPY -> BIRTHDAY -> TO -> YOU -> [NAME] -> Heart
-      const wordEl = document.getElementById('matrix-word');
+      function setWordTargets(word) {
+        isHeartMode = false;
+        const sw = hCanvas.width;
+        const sh = hCanvas.height;
+        const ow = 320;
+        const oh = 120;
+        const scaleMult = Math.min(sw * 0.86 / ow, sh * 0.45 / oh, 2.2);
+        sampleTargetsFromOffscreen((octx, w, h) => {
+          octx.fillStyle = '#fff';
+          octx.textAlign = 'center';
+          octx.textBaseline = 'middle';
+          const fSize = word.length <= 2 ? 96 : Math.min(82, Math.floor(290 / Math.max(word.length * 0.62, 1)));
+          octx.font = `900 ${fSize}px Fredoka, system-ui, sans-serif`;
+          octx.fillText(word, w / 2, h / 2);
+        }, ow, oh, sw, sh, scaleMult);
+      }
+
+      function setFilledHeartTargets() {
+        isHeartMode = true;
+        const sw = hCanvas.width;
+        const sh = hCanvas.height;
+        const ow = 180;
+        const oh = 165;
+        const scaleMult = Math.min(sw * 0.62 / ow, sh * 0.46 / oh, 2.1);
+        sampleTargetsFromOffscreen((octx, w, h) => {
+          octx.fillStyle = '#fff';
+          octx.beginPath();
+          for (let t = 0; t <= Math.PI * 2; t += 0.04) {
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const px = w / 2 + hx * 4.2;
+            const py = h / 2 + hy * 4.2 + 4;
+            if (t === 0) octx.moveTo(px, py);
+            else octx.lineTo(px, py);
+          }
+          octx.closePath();
+          octx.fill();
+        }, ow, oh, sw, sh, scaleMult);
+      }
+
+      let lastPTime = performance.now();
+      let pElapsed = 0;
+      function drawParticles(now) {
+        if (currentStage !== 'matrix') return;
+        const dt = Math.min((now - lastPTime) / 16.667, 2.5);
+        lastPTime = now;
+        pElapsed += dt;
+
+        hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+        const lerp = 1 - Math.pow(0.82, dt);
+        const pulse = isHeartMode ? (1 + Math.sin(pElapsed * 0.12) * 0.045) : 1;
+        const cx = hCanvas.width / 2;
+        const cy = hCanvas.height / 2;
+
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const p = particles[i];
+          const gx = cx + (p.tx - cx) * pulse;
+          const gy = cy + (p.ty - cy) * pulse;
+          p.x += (gx - p.x) * lerp;
+          p.y += (gy - p.y) * lerp;
+          hCtx.drawImage(p.sprite, p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+        }
+        heartAnimId = requestAnimationFrame(drawParticles);
+      }
+      heartAnimId = requestAnimationFrame(drawParticles);
 
       const words = [
         '3', '2', '1',
@@ -1773,31 +1888,26 @@
         (config.recipientName || 'ALVRITA').toUpperCase()
       ];
 
-      let delay = 250;
+      let delay = 200;
       words.forEach((w, idx) => {
-        const dur = idx < 3 ? 850 : 920;
+        const dur = idx < 3 ? 880 : 950;
         introTimeouts.push(setTimeout(() => {
-          wordEl.classList.remove('show');
-          setTimeout(() => {
-            wordEl.textContent = w;
-            wordEl.classList.add('show');
-          }, 120);
+          setWordTargets(w);
         }, delay));
         delay += dur;
       });
 
-      // Heart particle animation
+      // Morph into Filled Pink Heart
       introTimeouts.push(setTimeout(() => {
-        wordEl.classList.remove('show');
-        runHeartAnimation(hCanvas, hCtx);
-      }, delay + 250));
+        setFilledHeartTargets();
+      }, delay + 150));
 
       // Transition with Flower Burst to Starry Sky
       introTimeouts.push(setTimeout(() => {
         playFlowerTransition(() => {
           goToSkyStage();
         });
-      }, delay + 3100));
+      }, delay + 2800));
     }
 
     /* ================= OFFSCREEN SPRITE CACHE (60FPS) ================= */
