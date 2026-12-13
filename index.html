@@ -1427,9 +1427,7 @@
       </section>
 
       <div class="card-footer-actions">
-        <button id="back-to-card-btn" class="btn-secondary">‹ Baca Ucapan Lagi</button>
-        <button id="go-heart-collage-btn" class="btn-open-card" style="padding:11px 22px; font-size:0.95rem;">Lihat Kejutan Akhir</button>
-        <button id="replay-btn" class="btn-secondary">Putar Ulang</button>
+        <button id="go-heart-collage-btn" class="btn-open-card" style="padding:11px 24px; font-size:0.95rem;">Lihat Kejutan Akhir</button>
       </div>
     </div>
   </section>
@@ -2693,10 +2691,6 @@
       startMatrixStage();
     });
 
-    document.getElementById('back-to-card-btn').addEventListener('click', () => {
-      goToCardStage();
-    });
-
     function startFloatingHeartsBg() {
       cancelAnimationFrame(bgHeartsAnimId);
       const canvas = document.getElementById('hearts-bg-canvas');
@@ -2739,10 +2733,6 @@
       }
       bgHeartsAnimId = requestAnimationFrame(draw);
     }
-
-    document.getElementById('replay-btn').addEventListener('click', () => {
-      startMatrixStage();
-    });
 
     /* ================= LIGHTBOX ================= */
     function openLightbox(src, caption) {
