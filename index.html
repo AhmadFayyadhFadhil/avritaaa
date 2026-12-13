@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-neon: #ff4da6;
+      --pink-soft: #ff85c1;
+      --pink-deep: #d61c72;
+      --gold: #ffd166;
+      --night-1: #070b1e;
+      --night-2: #12183a;
+      --night-3: #22143d;
+      --card-bg: #fffdf9;
+      --text-dark: #2c1e2e;
+      --text-muted: #6e5a6f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: #07020a;
+      color: #fff;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ================= STAGE MANAGEMENT ================= */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      z-index: 1;
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .stage-scrollable {
+      position: relative;
+      min-height: 100vh;
+      height: auto;
+      inset: auto;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .stage-scrollable.active {
+      display: block;
+      opacity: 1;
+      z-index: 5;
+    }
+
+    /* ================= STAGE 1: MATRIX PINK INTRO ================= */
+    #stage-matrix {
+      background: #07020a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #matrix-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #heart-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .matrix-center {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .matrix-word {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-size: clamp(3.2rem, 12vw, 7.5rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-shadow:
+        0 0 12px var(--pink-neon),
+        0 0 28px var(--pink-neon),
+        0 0 60px var(--pink-deep);
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .matrix-word.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .matrix-sub {
+      margin-top: 14px;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      color: #ffc2e2;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .matrix-sub.show {
+      opacity: 0.9;
+    }
+
+    .skip-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      background: rgba(255, 77, 166, 0.18);
+      border: 1px solid rgba(255, 133, 193, 0.45);
+      color: #ffd6eb;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .skip-btn:hover {
+      background: rgba(255, 77, 166, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ================= STAGE 2: STARRY SKY & GUITAR CAT ================= */
+    #stage-sky {
+      background: radial-gradient(ellipse at top, #1d2559 0%, var(--night-2) 45%, var(--night-1) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 20px 92px;
+      overflow: hidden;
+    }
+
+    #stars-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .sky-header {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 900px;
+    }
+
+    .candle-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin-bottom: 10px;
+    }
+
+    .candle-word {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .candle-letter {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-size: clamp(2rem, 6.2vw, 3.8rem);
+      font-weight: 700;
+      padding: 4px 7px 2px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+      animation: floatLetter 3s ease-in-out infinite;
+    }
+
+    .candle-letter::before {
+      content: '';
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 12px;
+      background: radial-gradient(circle at 50% 70%, #fff7b2 0%, #ffb703 55%, #fb5607 100%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 10px #ffb703, 0 0 18px rgba(255, 183, 3, 0.7);
+      animation: flicker 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(0.92) rotate(-3deg); opacity: 0.9; }
+      100% { transform: translateX(-50%) scale(1.08) rotate(3deg); opacity: 1; }
+    }
+
+    @keyframes floatLetter {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .sky-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.7rem);
+      font-weight: 700;
+      color: #ffd6eb;
+      text-shadow: 0 0 18px rgba(255, 77, 166, 0.8);
+      margin-top: 8px;
+    }
+
+    .cat-stage {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .cat-svg-wrap {
+      position: relative;
+      width: clamp(220px, 46vw, 310px);
+      height: clamp(220px, 46vw, 310px);
+      animation: catBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .guitar-arm {
+      transform-origin: 158px 168px;
+      animation: strum 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes strum {
+      0% { transform: rotate(-7deg); }
+      100% { transform: rotate(9deg); }
+    }
+
+    .cat-tail {
+      transform-origin: 96px 205px;
+      animation: tailWag 2.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes tailWag {
+      0% { transform: rotate(-10deg); }
+      100% { transform: rotate(14deg); }
+    }
+
+    .music-notes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .note {
+      position: absolute;
+      font-size: 1.5rem;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.8);
+      animation: noteFloat 3s linear infinite;
+      opacity: 0;
+    }
+
+    .note:nth-child(1) { left: 68%; top: 45%; animation-delay: 0s; color: #ff85c1; }
+    .note:nth-child(2) { left: 78%; top: 55%; animation-delay: 0.9s; color: #ffd166; }
+    .note:nth-child(3) { left: 62%; top: 38%; animation-delay: 1.8s; color: #8be9fd; }
+
+    @keyframes noteFloat {
+      0% { transform: translate(0, 0) scale(0.7) rotate(-10deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 0.9; }
+      100% { transform: translate(35px, -85px) scale(1.15) rotate(16deg); opacity: 0; }
+    }
+
+    .sky-cta {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .btn-open-card {
+      background: linear-gradient(135deg, #ff4da6, #ff758f);
+      color: #fff;
+      border: none;
+      padding: 15px 32px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 77, 166, 0.45);
+      transition: transform 0.25s, box-shadow 0.25s;
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    .btn-open-card:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 34px rgba(255, 77, 166, 0.65);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(255, 77, 166, 0.45); }
+      50% { box-shadow: 0 10px 38px rgba(255, 133, 193, 0.85); }
+    }
+
+    /* ================= STAGE 3: ROMANTIC CARD & PHOTO COLLAGE ================= */
+    #stage-card {
+      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
+      padding: 64px 18px 110px;
+      overflow-x: hidden;
+    }
+
+    #hearts-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-container {
+      position: relative;
+      z-index: 3;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .greeting-card {
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 26px;
+      padding: clamp(28px, 5vw, 50px);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 182, 217, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .greeting-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #ff4da6, #ffd166, #ff85c1, #a663cc);
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: #ffe3f1;
+      color: var(--pink-deep);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      color: #2c142c;
+      margin-bottom: 18px;
+      line-height: 1.25;
+    }
+
+    .card-message {
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      line-height: 1.85;
+      color: #463348;
+      white-space: pre-line;
+    }
+
+    .card-signature {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px dashed #e7cfe0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      font-size: 1.05rem;
+    }
+
+    /* Photo Collage */
+    .gallery-section {
+      text-align: center;
+    }
+
+    .gallery-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      color: #ffe3f1;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 14px rgba(255, 77, 166, 0.4);
+    }
+
+    .gallery-sub {
+      color: #d8bfd8;
+      font-size: 0.96rem;
+      margin-bottom: 24px;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 12px 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-1.8deg); }
+    .polaroid:nth-child(even) { transform: rotate(1.6deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.04) translateY(-4px);
+      box-shadow: 0 20px 40px rgba(255, 77, 166, 0.3);
+      z-index: 4;
+    }
+
+    .polaroid::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 16px;
+      background: rgba(255, 209, 102, 0.72);
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 4.2;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #f5ebf2;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      color: #3d293f;
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* ================= FLOATING MUSIC PLAYER & ADMIN TRIGGER ================= */
+    .music-pill {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(18, 12, 30, 0.78);
+      border: 1px solid rgba(255, 133, 193, 0.35);
+      backdrop-filter: blur(12px);
+      padding: 8px 14px 8px 10px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      max-width: calc(100vw - 90px);
+    }
+
+    .music-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ff4da6, #ff85c1);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .music-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .music-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffe3f1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .music-status {
+      font-size: 0.7rem;
+      color: #c7a9c9;
+    }
+
+    .admin-fab {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 40;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 12, 30, 0.65);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1.05rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .admin-fab:hover {
+      background: rgba(255, 77, 166, 0.35);
+      color: #fff;
+      transform: rotate(30deg);
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 4, 14, 0.86);
+      backdrop-filter: blur(8px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-box {
+      max-width: 560px;
+      width: 100%;
+      background: #fff;
+      padding: 14px 14px 20px;
+      border-radius: 14px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-box img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #f5ebf2;
+    }
+
+    .lightbox-caption {
+      margin-top: 12px;
+      color: #2c1e2e;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #ff4da6;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ================= ADMIN PANEL ================= */
+    .admin-panel {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: #161124;
+      border: 1px solid rgba(255, 133, 193, 0.3);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      color: #f6edf8;
+    }
+
+    .admin-header {
+      padding: 16px 22px;
+      background: #1f1733;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-header h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      color: #ffd6eb;
+    }
+
+    .admin-close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .admin-pin-screen {
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .admin-pin-input {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 133, 193, 0.4);
+      background: #0f0b1a;
+      color: #fff;
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 0.25em;
+      width: 200px;
+    }
+
+    .admin-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+    }
+
+    .admin-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: #cbb8d0;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .admin-tab.active {
+      background: #ff4da6;
+      border-color: #ff4da6;
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffd6eb;
+    }
+
+    .field-group input,
+    .field-group textarea,
+    .field-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0e0a18;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    .field-group textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: #a995ae;
+    }
+
+    .photo-admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-admin-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1f1733;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .photo-admin-item img {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .photo-admin-item input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0e0a18;
+      color: #fff;
+      font-size: 0.88rem;
+    }
+
+    .btn-mini {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .btn-mini.danger {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4da6, #d61c72);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #ffd6eb;
+      border: 1px solid rgba(255, 133, 193, 0.45);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .admin-footer {
+      padding: 14px 22px;
+      background: #1f1733;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #ff4da6;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- MASTER CONFIG (Diedit otomatis oleh Admin saat Export HTML) -->
+  <script id="master-config" type="application/json">
+{
+  "recipientName": "Alvrita",
+  "senderName": "Dari Seseorang yang Selalu Sayang Kamu ❤️",
+  "matrixWords": [
+    "HAPPY",
+    "BIRTHDAY",
+    "TO",
+    "YOU"
+  ],
+  "cardBadge": "Special Birthday Wish ✨",
+  "cardTitle": "Selamat Ulang Tahun, Alvrita! 🎂",
+  "cardMessage": "Hari ini adalah hari yang spesial, karena di hari inilah seseorang yang paling berarti dalam hidupku lahir ke dunia.\n\nTerima kasih sudah menjadi alasan di balik setiap senyum dan tawa, sudah menemani di saat senang maupun susah, dan selalu menghadirkan warna indah di setiap hariku.\n\nSemoga di usia yang baru ini, semua impian dan harapanmu tercapai, selalu diberi kesehatan, kebahagiaan yang melimpah, dan cinta yang tak pernah berkurang.\n\nHappy birthday, Alvrita. Stay awesome & always be mine! 💕",
+  "musicMode": "builtin",
+  "musicUrl": "",
+  "musicTitle": "Happy Birthday Melody ♪",
+  "adminPin": "1234",
+  "photos": [
+    {
+      "src": "",
+      "caption": "Momen favorit kita berdua ✨",
+      "placeholderColor": "#ff85c1"
+    },
+    {
+      "src": "",
+      "caption": "Senyum manismu yang selalu bikin kangen 💕",
+      "placeholderColor": "#a663cc"
+    },
+    {
+      "src": "",
+      "caption": "Langkah kecil menuju banyak cerita indah 🌸",
+      "placeholderColor": "#ff9e7d"
+    },
+    {
+      "src": "",
+      "caption": "Selalu bahagia bareng ya! 🥂",
+      "placeholderColor": "#64dfdf"
+    }
+  ]
+}
+  </script>
+
+  <!-- STAGE 1: INTRO MATRIX PINK -->
+  <section id="stage-matrix" class="stage active">
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="heart-canvas"></canvas>
+    <div class="matrix-center">
+      <div id="matrix-word" class="matrix-word">3</div>
+      <div id="matrix-sub" class="matrix-sub">Tap di mana saja untuk musik 🎵</div>
+    </div>
+    <button id="skip-intro-btn" class="skip-btn">Lewati Intro →</button>
+  </section>
+
+  <!-- STAGE 2: LANGIT BERBINTANG & KUCING MAIN GITAR -->
+  <section id="stage-sky" class="stage">
+    <canvas id="stars-canvas"></canvas>
+    <div class="sky-header">
+      <div id="candle-title" class="candle-title"></div>
+      <div id="sky-name" class="sky-name">Alvrita</div>
+    </div>
+
+    <div class="cat-stage">
+      <div class="cat-svg-wrap">
+        <div class="music-notes">
+          <span class="note">♪</span>
+          <span class="note">♫</span>
+          <span class="note">♬</span>
+        </div>
+        <!-- Cute Kawaii Cat Playing Guitar SVG -->
+        <svg viewBox="0 0 260 260" width="100%" height="100%" aria-label="Kucing lucu bermain gitar">
+          <!-- Crescent Moon / Cloud Base -->
+          <ellipse cx="130" cy="222" rx="82" ry="18" fill="rgba(255,255,255,0.14)" />
+          <path d="M55 215 Q130 238 205 215 Q130 250 55 215 Z" fill="#ffd166" opacity="0.85" />
+          <!-- Tail -->
+          <path class="cat-tail" d="M96 200 Q55 190 58 158 Q62 142 74 150 Q72 175 100 186" fill="none" stroke="#fff3f8" stroke-width="14" stroke-linecap="round" />
+          <!-- Body -->
+          <ellipse cx="130" cy="176" rx="42" ry="44" fill="#fff3f8" />
+          <ellipse cx="130" cy="182" rx="25" ry="28" fill="#ffe0ef" />
+          <!-- Ears -->
+          <polygon points="88,88 96,46 122,74" fill="#fff3f8" />
+          <polygon points="94,82 99,56 116,74" fill="#ff9ebb" />
+          <polygon points="172,88 164,46 138,74" fill="#fff3f8" />
+          <polygon points="166,82 161,56 144,74" fill="#ff9ebb" />
+          <!-- Party Hat -->
+          <polygon points="114,68 130,22 146,68" fill="#ff4da6" />
+          <line x1="120" y1="52" x2="140" y2="52" stroke="#ffd166" stroke-width="4" />
+          <circle cx="130" cy="20" r="6" fill="#ffd166" />
+          <!-- Head -->
+          <ellipse cx="130" cy="104" rx="46" ry="38" fill="#fff3f8" />
+          <!-- Cheeks -->
+          <ellipse cx="100" cy="112" rx="8" ry="5" fill="#ff9ebb" opacity="0.8" />
+          <ellipse cx="160" cy="112" rx="8" ry="5" fill="#ff9ebb" opacity="0.8" />
+          <!-- Eyes -->
+          <circle cx="112" cy="100" r="5.5" fill="#2c1e2e" />
+          <circle cx="110" cy="98" r="2" fill="#fff" />
+          <circle cx="148" cy="100" r="5.5" fill="#2c1e2e" />
+          <circle cx="146" cy="98" r="2" fill="#fff" />
+          <!-- Nose & Smile -->
+          <polygon points="127,108 133,108 130,112" fill="#ff6b9d" />
+          <path d="M123 115 Q130 121 137 115" fill="none" stroke="#2c1e2e" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Whiskers -->
+          <line x1="76" y1="102" x2="94" y2="105" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
+          <line x1="75" y1="112" x2="94" y2="112" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
+          <line x1="166" y1="105" x2="184" y2="102" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
+          <line x1="166" y1="112" x2="185" y2="112" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
+          <!-- Guitar Neck -->
+          <rect x="135" y="138" width="68" height="10" rx="4" transform="rotate(-22 135 138)" fill="#8d5524" />
+          <rect x="192" y="113" width="16" height="14" rx="3" transform="rotate(-22 192 113)" fill="#5c3317" />
+          <!-- Guitar Body -->
+          <g transform="rotate(-14 130 175)">
+            <ellipse cx="118" cy="176" rx="26" ry="22" fill="#f4a261" stroke="#b5651d" stroke-width="3" />
+            <ellipse cx="144" cy="170" rx="20" ry="18" fill="#f4a261" stroke="#b5651d" stroke-width="3" />
+            <circle cx="128" cy="174" r="8" fill="#5c3317" />
+            <line x1="100" y1="176" x2="164" y2="168" stroke="#fff3f8" stroke-width="1.2" opacity="0.85" />
+          </g>
+          <!-- Strumming Arm -->
+          <g class="guitar-arm">
+            <path d="M162 156 Q150 174 132 178" fill="none" stroke="#fff3f8" stroke-width="13" stroke-linecap="round" />
+            <circle cx="130" cy="178" r="7" fill="#ffe0ef" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="sky-cta">
+      <button id="open-card-btn" class="btn-open-card">Buka Kartu Ucapan 💌</button>
+    </div>
+  </section>
+
+  <!-- STAGE 3: KARTU UCAPAN & GALERI FOTO -->
+  <section id="stage-card" class="stage-scrollable">
+    <canvas id="hearts-bg-canvas"></canvas>
+    <div class="card-container">
+      <article class="greeting-card">
+        <span id="card-badge" class="card-badge">Special Birthday Wish ✨</span>
+        <h1 id="card-title" class="card-title">Selamat Ulang Tahun, Alvrita! 🎂</h1>
+        <div id="card-message" class="card-message"></div>
+        <div class="card-signature">
+          <span id="card-sender">Dari Seseorang ❤️</span>
+          <span>🎂✨💕</span>
+        </div>
+      </article>
+
+      <section class="gallery-section">
+        <h2 class="gallery-heading">Kolase Kenangan Berdua 📸</h2>
+        <p class="gallery-sub">Klik foto untuk melihat lebih jelas</p>
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+      </section>
+
+      <div class="card-footer-actions">
+        <button id="replay-btn" class="btn-secondary">Putar Ulang Kejutan 🔄</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOATING MUSIC PLAYER -->
+  <div class="music-pill">
+    <button id="music-toggle-btn" class="music-toggle" title="Putar / Jeda Musik">▶</button>
+    <div class="music-info">
+      <span id="music-title-label" class="music-title">Happy Birthday Melody ♪</span>
+      <span id="music-status-label" class="music-status">Tap untuk putar</span>
+    </div>
+  </div>
+  <audio id="custom-audio" loop preload="auto"></audio>
+
+  <!-- SUBTLE ADMIN TRIGGER -->
+  <button id="admin-fab" class="admin-fab" title="Panel Admin (Master Editor)">⚙️</button>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-backdrop">
+    <div class="lightbox-box">
+      <button id="lightbox-close" class="modal-close">✕</button>
+      <img id="lightbox-img" src="" alt="Foto Kenangan" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL MODAL -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <h2>⚙️ Admin Master Editor</h2>
+        <button id="admin-close-btn" class="admin-close-btn">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="admin-pin-screen" class="admin-pin-screen">
+        <p>Masukkan PIN Admin untuk mengedit template master:</p>
+        <input id="admin-pin-input" class="admin-pin-input" type="password" placeholder="••••" maxlength="12" />
+        <button id="admin-pin-submit" class="btn-primary">Masuk Admin</button>
+        <span class="hint-text">PIN default: <strong>1234</strong> (bisa diubah di dalam)</span>
+      </div>
+
+      <!-- Main Admin Editor -->
+      <div id="admin-editor" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="admin-body">
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="tab-general">📝 Teks & Nama</button>
+            <button class="admin-tab" data-tab="tab-photos">📸 Galeri Foto</button>
+            <button class="admin-tab" data-tab="tab-music">🎵 Musik</button>
+            <button class="admin-tab" data-tab="tab-export">📦 Export Master</button>
+          </div>
+
+          <!-- TAB 1: GENERAL -->
+          <div id="tab-general" class="tab-pane active">
+            <div class="field-group">
+              <label>Nama Penerima</label>
+              <input id="cfg-recipient" type="text" placeholder="Contoh: Alvrita" />
+            </div>
+            <div class="field-group">
+              <label>Nama Pengirim / Tanda Tangan</label>
+              <input id="cfg-sender" type="text" placeholder="Contoh: Dari Pacarmu ❤️" />
+            </div>
+            <div class="field-group">
+              <label>Teks Intro Matrix (pisahkan dengan koma)</label>
+              <input id="cfg-matrix-words" type="text" placeholder="HAPPY, BIRTHDAY, TO, YOU" />
+            </div>
+            <div class="field-group">
+              <label>Badge Atas Kartu</label>
+              <input id="cfg-badge" type="text" />
+            </div>
+            <div class="field-group">
+              <label>Judul Kartu Ucapan</label>
+              <input id="cfg-card-title" type="text" />
+            </div>
+            <div class="field-group">
+              <label>Isi Pesan / Ucapan Romantis</label>
+              <textarea id="cfg-card-message"></textarea>
+            </div>
+            <div class="field-group">
+              <label>PIN Admin Baru</label>
+              <input id="cfg-pin" type="text" maxlength="12" />
+            </div>
+          </div>
+
+          <!-- TAB 2: PHOTOS -->
+          <div id="tab-photos" class="tab-pane">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <label class="btn-primary" style="cursor:pointer; display:inline-block;">
+                + Upload Foto dari Perangkat
+                <input id="photo-upload-input" type="file" accept="image/*" multiple style="display:none;" />
+              </label>
+              <button id="add-photo-url-btn" class="btn-outline">+ Tambah via URL</button>
+            </div>
+            <span class="hint-text">Foto yang di-upload otomatis dikompres agar ringan saat di-export ke HTML siap kirim.</span>
+            <div id="photo-admin-list" class="photo-admin-list"></div>
+          </div>
+
+          <!-- TAB 3: MUSIC -->
+          <div id="tab-music" class="tab-pane">
+            <div class="field-group">
+              <label>Sumber Musik Latar</label>
+              <select id="cfg-music-mode">
+                <option value="builtin">Musik Bawaan (Melodi Kotak Musik Happy Birthday - Offline)</option>
+                <option value="url">URL File Audio / MP3</option>
+                <option value="upload">Upload File Audio (MP3/OGG kecil)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Judul Lagu (ditampilkan di player)</label>
+              <input id="cfg-music-title" type="text" />
+            </div>
+            <div id="music-url-group" class="field-group" style="display:none;">
+              <label>URL Audio (.mp3)</label>
+              <input id="cfg-music-url" type="text" placeholder="https://contoh.com/lagu.mp3" />
+            </div>
+            <div id="music-upload-group" class="field-group" style="display:none;">
+              <label>Upload File Audio (disarankan &lt; 2MB)</label>
+              <input id="music-file-input" type="file" accept="audio/*" />
+              <span id="music-upload-status" class="hint-text"></span>
+            </div>
+          </div>
+
+          <!-- TAB 4: EXPORT MASTER -->
+          <div id="tab-export" class="tab-pane">
+            <p class="hint-text" style="font-size:0.9rem; color:#e6d5ea;">
+              <strong>Simpan di Browser</strong> hanya menyimpan perubahan di perangkat ini.
+              Untuk mengirim website ke penerima atau deploy ke Vercel/Netlify dengan semua foto &amp; pesan sudah tertanam permanen, klik tombol <strong>Download index.html Siap Kirim</strong> di bawah:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button id="download-baked-html-btn" class="btn-primary">⬇️ Download index.html Siap Kirim (Baked)</button>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button id="export-json-btn" class="btn-outline">Export Config JSON</button>
+                <label class="btn-outline" style="cursor:pointer;">
+                  Import Config JSON
+                  <input id="import-json-input" type="file" accept=".json" style="display:none;" />
+                </label>
+                <button id="reset-default-btn" class="btn-mini danger" style="padding:10px 14px;">Reset ke Default</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-footer">
+          <span class="hint-text">Akses cepat admin: <code>?admin=1</code> atau <code>Ctrl+Shift+A</code></span>
+          <div style="display:flex; gap:10px;">
+            <button id="admin-save-preview-btn" class="btn-primary">💾 Simpan &amp; Preview</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Tersimpan!</div>
+
+  <script>
+    const INITIAL_HTML_SNAPSHOT = document.documentElement.outerHTML;
+    const STORAGE_KEY = 'bday_master_config_v1';
+
+    function getMasterConfigFromDOM() {
+      try {
+        const el = document.getElementById('master-config');
+        return JSON.parse(el.textContent);
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function loadConfig() {
+      const base = getMasterConfigFromDOM();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...base, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    let config = loadConfig();
+    let draftConfig = JSON.parse(JSON.stringify(config));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ================= PLACEHOLDER SVG GENERATOR ================= */
+    function makePlaceholderPhoto(caption, color = '#ff85c1', index = 1) {
+      const safeCap = (caption || 'Kenangan Kita').replace(/[<>&"']/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="520" viewBox="0 0 500 520">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${color}" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#2b123f" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+        <rect width="500" height="520" fill="url(#g)"/>
+        <circle cx="250" cy="210" r="76" fill="rgba(255,255,255,0.16)"/>
+        <text x="250" y="228" font-size="64" text-anchor="middle" fill="#fff">📸</text>
+        <text x="250" y="330" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">Foto #${index}</text>
+        <text x="250" y="365" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#ffe3f1">${safeCap.slice(0, 34)}</text>
+        <text x="250" y="405" font-family="sans-serif" font-size="13" text-anchor="middle" fill="rgba(255,255,255,0.7)">Ganti di Panel Admin (⚙️)</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    /* ================= AUDIO ENGINE (Web Audio Music Box + Custom Audio) ================= */
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Happy Birthday melody (note freq in Hz, duration in ms)
+    const HB_MELODY = [
+      [261.63, 320], [261.63, 180], [293.66, 480], [261.63, 480], [349.23, 480], [329.63, 900],
+      [261.63, 320], [261.63, 180], [293.66, 480], [261.63, 480], [392.00, 480], [349.23, 900],
+      [261.63, 320], [261.63, 180], [523.25, 480], [440.00, 480], [349.23, 480], [329.63, 480], [293.66, 750],
+      [466.16, 320], [466.16, 180], [440.00, 480], [349.23, 480], [392.00, 480], [349.23, 1000]
+    ];
+
+    function playTone(freq, durationMs) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationMs / 1000 + 0.02);
+    }
+
+    function scheduleNextNote() {
+      if (!isPlayingMusic || config.musicMode !== 'builtin') return;
+      const [freq, dur] = HB_MELODY[noteIndex % HB_MELODY.length];
+      playTone(freq, dur * 0.92);
+      noteIndex++;
+      melodyTimer = setTimeout(scheduleNextNote, dur);
+    }
+
+    function updateMusicUI() {
+      const btn = document.getElementById('music-toggle-btn');
+      const title = document.getElementById('music-title-label');
+      const status = document.getElementById('music-status-label');
+      title.textContent = config.musicTitle || 'Happy Birthday Melody ♪';
+      btn.textContent = isPlayingMusic ? '❚❚' : '▶';
+      status.textContent = isPlayingMusic ? 'Sedang diputar' : 'Dijeda / Tap untuk putar';
+    }
+
+    function startMusic() {
+      if (isPlayingMusic) return;
+      const audioEl = document.getElementById('custom-audio');
+      if (config.musicMode !== 'builtin' && config.musicUrl) {
+        if (audioEl.src !== config.musicUrl) {
+          audioEl.src = config.musicUrl;
+        }
+        audioEl.play().then(() => {
+          isPlayingMusic = true;
+          updateMusicUI();
+        }).catch(() => {});
+      } else {
+        isPlayingMusic = true;
+        updateMusicUI();
+        scheduleNextNote();
+      }
+    }
+
+    function stopMusic() {
+      isPlayingMusic = false;
+      clearTimeout(melodyTimer);
+      const audioEl = document.getElementById('custom-audio');
+      audioEl.pause();
+      updateMusicUI();
+    }
+
+    function toggleMusic() {
+      if (isPlayingMusic) stopMusic();
+      else startMusic();
+    }
+
+    document.getElementById('music-toggle-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+
+    // Unlock audio on first user tap anywhere
+    document.addEventListener('pointerdown', function unlockOnce() {
+      if (!isPlayingMusic) {
+        startMusic();
+      }
+      document.removeEventListener('pointerdown', unlockOnce);
+    }, { once: true });
+
+    /* ================= STAGE 1: MATRIX PINK + HEART PARTICLES ================= */
+    let matrixAnimId = null;
+    let heartAnimId = null;
+    let introTimeouts = [];
+    let currentStage = 'matrix';
+
+    function clearIntroTimers() {
+      introTimeouts.forEach(clearTimeout);
+      introTimeouts = [];
+      cancelAnimationFrame(matrixAnimId);
+      cancelAnimationFrame(heartAnimId);
+    }
+
+    function startMatrixStage() {
+      clearIntroTimers();
+      currentStage = 'matrix';
+      document.getElementById('stage-matrix').classList.add('active');
+      document.getElementById('stage-sky').classList.remove('active');
+      document.getElementById('stage-card').classList.remove('active');
+
+      const canvas = document.getElementById('matrix-canvas');
+      const ctx = canvas.getContext('2d');
+      const hCanvas = document.getElementById('heart-canvas');
+      const hCtx = hCanvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        hCanvas.width = window.innerWidth;
+        hCanvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize, { once: true });
+
+      const chars = (`HAPPYBIRTHDAY${(config.recipientName || 'ALVRITA').toUpperCase()}♥★✦01`).split('');
+      const fontSize = 16;
+      const columns = Math.ceil(canvas.width / fontSize);
+      const drops = Array.from({ length: columns }, () => Math.random() * -30);
+
+      function drawMatrix() {
+        ctx.fillStyle = 'rgba(7, 2, 10, 0.14)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = `bold ${fontSize}px monospace`;
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillStyle = Math.random() > 0.25 ? '#ff4da6' : '#ffb3d9';
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+        if (currentStage === 'matrix') {
+          matrixAnimId = requestAnimationFrame(drawMatrix);
+        }
+      }
+      drawMatrix();
+
+      // Word sequence: 3 -> 2 -> 1 -> HAPPY -> BIRTHDAY -> TO -> YOU -> [NAME] -> Heart
+      const wordEl = document.getElementById('matrix-word');
+      const subEl = document.getElementById('matrix-sub');
+      subEl.classList.add('show');
+
+      const words = [
+        '3', '2', '1',
+        ...(config.matrixWords && config.matrixWords.length ? config.matrixWords : ['HAPPY', 'BIRTHDAY', 'TO', 'YOU']),
+        (config.recipientName || 'ALVRITA').toUpperCase()
+      ];
+
+      let delay = 250;
+      words.forEach((w, idx) => {
+        const dur = idx < 3 ? 850 : 920;
+        introTimeouts.push(setTimeout(() => {
+          wordEl.classList.remove('show');
+          setTimeout(() => {
+            wordEl.textContent = w;
+            wordEl.classList.add('show');
+          }, 120);
+        }, delay));
+        delay += dur;
+      });
+
+      // Heart particle animation
+      introTimeouts.push(setTimeout(() => {
+        wordEl.classList.remove('show');
+        subEl.classList.remove('show');
+        runHeartAnimation(hCanvas, hCtx);
+      }, delay + 250));
+
+      // Transition to Starry Sky
+      introTimeouts.push(setTimeout(() => {
+        goToSkyStage();
+      }, delay + 3400));
+    }
+
+    function runHeartAnimation(canvas, ctx) {
+      const particles = [];
+      const total = 150;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = Math.min(canvas.width, canvas.height) / 36;
+
+      for (let i = 0; i < total; i++) {
+        const t = (Math.PI * 2 * i) / total;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          tx: cx + hx * scale,
+          ty: cy + hy * scale,
+          size: Math.random() * 3 + 2,
+          color: Math.random() > 0.3 ? '#ff4da6' : '#ffd6eb'
+        });
+      }
+
+      let frame = 0;
+      function drawHeart() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        const pulse = 1 + Math.sin(frame * 0.12) * 0.04;
+        particles.forEach((p) => {
+          const targetX = cx + (p.tx - cx) * pulse;
+          const targetY = cy + (p.ty - cy) * pulse;
+          p.x += (targetX - p.x) * 0.09;
+          p.y += (targetY - p.y) * 0.09;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = '#ff4da6';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        });
+        if (currentStage === 'matrix') {
+          heartAnimId = requestAnimationFrame(drawHeart);
+        }
+      }
+      drawHeart();
+    }
+
+    document.getElementById('skip-intro-btn').addEventListener('click', () => {
+      goToSkyStage();
+    });
+
+    /* ================= STAGE 2: STARRY SKY & CANDLE TITLE ================= */
+    let starsAnimId = null;
+
+    function buildCandleTitle() {
+      const container = document.getElementById('candle-title');
+      container.innerHTML = '';
+      const palette = ['#ff4da6', '#ffd166', '#64dfdf', '#ff9e7d', '#c77dff', '#80ed99'];
+      const words = ['HAPPY', 'BIRTHDAY'];
+      let colorIdx = 0;
+
+      words.forEach((word) => {
+        const wordWrap = document.createElement('div');
+        wordWrap.className = 'candle-word';
+        for (const ch of word) {
+          const span = document.createElement('span');
+          span.className = 'candle-letter';
+          span.textContent = ch;
+          span.style.color = palette[colorIdx % palette.length];
+          span.style.animationDelay = `${(colorIdx * 0.14).toFixed(2)}s`;
+          wordWrap.appendChild(span);
+          colorIdx++;
+        }
+        container.appendChild(wordWrap);
+      });
+
+      document.getElementById('sky-name').textContent = config.recipientName || 'Alvrita';
+    }
+
+    function goToSkyStage() {
+      clearIntroTimers();
+      currentStage = 'sky';
+      document.getElementById('stage-matrix').classList.remove('active');
+      document.getElementById('stage-card').classList.remove('active');
+      document.getElementById('stage-sky').classList.add('active');
+      buildCandleTitle();
+      startStarsCanvas();
+    }
+
+    function startStarsCanvas() {
+      cancelAnimationFrame(starsAnimId);
+      const canvas = document.getElementById('stars-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const stars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        a: Math.random(),
+        da: (Math.random() * 0.02 + 0.005) * (Math.random() > 0.5 ? 1 : -1)
+      }));
+
+      function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach((s) => {
+          s.a += s.da;
+          if (s.a <= 0.15 || s.a >= 1) s.da *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+          ctx.fill();
+        });
+        if (currentStage === 'sky') {
+          starsAnimId = requestAnimationFrame(drawStars);
+        }
+      }
+      drawStars();
+    }
+
+    document.getElementById('open-card-btn').addEventListener('click', () => {
+      goToCardStage();
+    });
+
+    /* ================= STAGE 3: ROMANTIC CARD & PHOTO COLLAGE ================= */
+    let bgHeartsAnimId = null;
+
+    function renderCardContent() {
+      document.getElementById('card-badge').textContent = config.cardBadge || 'Special Birthday Wish ✨';
+      document.getElementById('card-title').textContent = config.cardTitle || `Selamat Ulang Tahun, ${config.recipientName}!`;
+      document.getElementById('card-message').textContent = config.cardMessage || '';
+      document.getElementById('card-sender').textContent = config.senderName || '';
+
+      const grid = document.getElementById('polaroid-grid');
+      grid.innerHTML = '';
+      const photos = config.photos || [];
+      photos.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid';
+        const src = p.src && p.src.trim() ? p.src : makePlaceholderPhoto(p.caption, p.placeholderColor || '#ff85c1', idx + 1);
+        card.innerHTML = `
+          <img src="${src}" alt="Foto Kenangan ${idx + 1}" loading="lazy" />
+          <div class="polaroid-caption"></div>
+        `;
+        card.querySelector('.polaroid-caption').textContent = p.caption || '';
+        card.addEventListener('click', () => openLightbox(src, p.caption || ''));
+        grid.appendChild(card);
+      });
+    }
+
+    function goToCardStage() {
+      currentStage = 'card';
+      cancelAnimationFrame(starsAnimId);
+      document.getElementById('stage-matrix').classList.remove('active');
+      document.getElementById('stage-sky').classList.remove('active');
+      document.getElementById('stage-card').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCardContent();
+      startFloatingHeartsBg();
+    }
+
+    function startFloatingHeartsBg() {
+      cancelAnimationFrame(bgHeartsAnimId);
+      const canvas = document.getElementById('hearts-bg-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const hearts = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 14 + 10,
+        speed: Math.random() * 0.9 + 0.4,
+        alpha: Math.random() * 0.45 + 0.15,
+        sway: Math.random() * Math.PI * 2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hearts.forEach((h) => {
+          h.y -= h.speed;
+          h.sway += 0.02;
+          const x = h.x + Math.sin(h.sway) * 14;
+          if (h.y < -30) {
+            h.y = canvas.height + 30;
+            h.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.globalAlpha = h.alpha;
+          ctx.font = `${h.size}px serif`;
+          ctx.fillStyle = '#ff6ba8';
+          ctx.fillText('♥', x, h.y);
+          ctx.restore();
+        });
+        if (currentStage === 'card') {
+          bgHeartsAnimId = requestAnimationFrame(draw);
+        }
+      }
+      draw();
+    }
+
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      startMatrixStage();
+    });
+
+    /* ================= LIGHTBOX ================= */
+    function openLightbox(src, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      document.getElementById('lightbox-modal').classList.add('open');
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      document.getElementById('lightbox-modal').classList.remove('open');
+    });
+
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox-modal') {
+        e.currentTarget.classList.remove('open');
+      }
+    });
+
+    /* ================= ADMIN PANEL LOGIC ================= */
+    let isAdminUnlocked = false;
+
+    function openAdminModal() {
+      draftConfig = JSON.parse(JSON.stringify(config));
+      document.getElementById('admin-modal').classList.add('open');
+      if (isAdminUnlocked) {
+        showAdminEditor();
+      } else {
+        document.getElementById('admin-pin-screen').style.display = 'flex';
+        document.getElementById('admin-editor').style.display = 'none';
+        document.getElementById('admin-pin-input').value = '';
+        setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.remove('open');
+    }
+
+    function showAdminEditor() {
+      document.getElementById('admin-pin-screen').style.display = 'none';
+      document.getElementById('admin-editor').style.display = 'flex';
+      populateAdminFields();
+    }
+
+    function populateAdminFields() {
+      document.getElementById('cfg-recipient').value = draftConfig.recipientName || '';
+      document.getElementById('cfg-sender').value = draftConfig.senderName || '';
+      document.getElementById('cfg-matrix-words').value = (draftConfig.matrixWords || []).join(', ');
+      document.getElementById('cfg-badge').value = draftConfig.cardBadge || '';
+      document.getElementById('cfg-card-title').value = draftConfig.cardTitle || '';
+      document.getElementById('cfg-card-message').value = draftConfig.cardMessage || '';
+      document.getElementById('cfg-pin').value = draftConfig.adminPin || '1234';
+
+      document.getElementById('cfg-music-mode').value = draftConfig.musicMode || 'builtin';
+      document.getElementById('cfg-music-title').value = draftConfig.musicTitle || '';
+      document.getElementById('cfg-music-url').value = draftConfig.musicMode === 'url' ? (draftConfig.musicUrl || '') : '';
+      toggleMusicModeInputs();
+      renderAdminPhotos();
+    }
+
+    function toggleMusicModeInputs() {
+      const mode = document.getElementById('cfg-music-mode').value;
+      document.getElementById('music-url-group').style.display = mode === 'url' ? 'flex' : 'none';
+      document.getElementById('music-upload-group').style.display = mode === 'upload' ? 'flex' : 'none';
+    }
+
+    document.getElementById('cfg-music-mode').addEventListener('change', toggleMusicModeInputs);
+
+    function renderAdminPhotos() {
+      const list = document.getElementById('photo-admin-list');
+      list.innerHTML = '';
+      (draftConfig.photos || []).forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'photo-admin-item';
+        const thumb = p.src && p.src.trim() ? p.src : makePlaceholderPhoto(p.caption, p.placeholderColor || '#ff85c1', idx + 1);
+        row.innerHTML = `
+          <img src="${thumb}" alt="Thumb ${idx + 1}" />
+          <input type="text" value="" placeholder="Tulis caption kenangan..." />
+          <button class="btn-mini" title="Geser naik">↑</button>
+          <button class="btn-mini danger" title="Hapus">🗑️</button>
+        `;
+        const capInput = row.querySelector('input');
+        capInput.value = p.caption || '';
+        capInput.addEventListener('input', (e) => {
+          draftConfig.photos[idx].caption = e.target.value;
+        });
+
+        const [upBtn, delBtn] = row.querySelectorAll('button');
+        upBtn.addEventListener('click', () => {
+          if (idx > 0) {
+            const tmp = draftConfig.photos[idx - 1];
+            draftConfig.photos[idx - 1] = draftConfig.photos[idx];
+            draftConfig.photos[idx] = tmp;
+            renderAdminPhotos();
+          }
+        });
+        delBtn.addEventListener('click', () => {
+          draftConfig.photos.splice(idx, 1);
+          renderAdminPhotos();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    // Compress uploaded photo to keep storage & baked HTML fast
+    function compressImageFile(file, maxDim = 900, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = height;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('photo-upload-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          draftConfig.photos.push({
+            src: dataUrl,
+            caption: file.name.replace(/\.[^.]+$/, ''),
+            placeholderColor: '#ff85c1'
+          });
+        } catch (err) {
+          showToast('Gagal memproses foto: ' + file.name);
+        }
+      }
+      e.target.value = '';
+      renderAdminPhotos();
+      showToast(`${files.length} foto ditambahkan!`);
+    });
+
+    document.getElementById('add-photo-url-btn').addEventListener('click', () => {
+      const url = prompt('Masukkan URL gambar (https://...):');
+      if (url && url.trim()) {
+        const cap = prompt('Caption foto:', 'Momen indah kita 💕') || '';
+        draftConfig.photos.push({ src: url.trim(), caption: cap });
+        renderAdminPhotos();
+      }
+    });
+
+    document.getElementById('music-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        draftConfig.musicUrl = ev.target.result;
+        document.getElementById('music-upload-status').textContent = `Siap: ${file.name}`;
+        showToast('Audio berhasil dimuat!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function collectDraftFromInputs() {
+      draftConfig.recipientName = document.getElementById('cfg-recipient').value.trim() || 'Alvrita';
+      draftConfig.senderName = document.getElementById('cfg-sender').value.trim();
+      draftConfig.matrixWords = document.getElementById('cfg-matrix-words').value
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
+      draftConfig.cardBadge = document.getElementById('cfg-badge').value.trim();
+      draftConfig.cardTitle = document.getElementById('cfg-card-title').value.trim();
+      draftConfig.cardMessage = document.getElementById('cfg-card-message').value;
+      draftConfig.adminPin = document.getElementById('cfg-pin').value.trim() || '1234';
+
+      draftConfig.musicMode = document.getElementById('cfg-music-mode').value;
+      draftConfig.musicTitle = document.getElementById('cfg-music-title').value.trim() || 'Happy Birthday Melody ♪';
+      if (draftConfig.musicMode === 'url') {
+        draftConfig.musicUrl = document.getElementById('cfg-music-url').value.trim();
+      }
+    }
+
+    function applyAndSaveDraft() {
+      collectDraftFromInputs();
+      config = JSON.parse(JSON.stringify(draftConfig));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {
+        showToast('Peringatan: Ukuran data terlalu besar untuk localStorage, gunakan Download HTML!');
+      }
+      renderCardContent();
+      buildCandleTitle();
+      updateMusicUI();
+      if (isPlayingMusic) {
+        stopMusic();
+        startMusic();
+      }
+    }
+
+    document.getElementById('admin-save-preview-btn').addEventListener('click', () => {
+      applyAndSaveDraft();
+      closeAdminModal();
+      showToast('Perubahan disimpan & diterapkan! ✨');
+    });
+
+    // Bake current config into a standalone index.html download
+    document.getElementById('download-baked-html-btn').addEventListener('click', () => {
+      applyAndSaveDraft();
+      const safeJson = JSON.stringify(config, null, 2).replace(/<\/script/gi, '<\\/script');
+      const bakedHtml = '<!DOCTYPE html>\n' + INITIAL_HTML_SNAPSHOT.replace(
+        /(<script id="master-config" type="application\/json">)[\s\S]*?(<\/script>)/i,
+        `$1\n${safeJson}\n  $2`
+      );
+      const blob = new Blob([bakedHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const slug = (config.recipientName || 'birthday').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.download = `happy-birthday-${slug}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('File HTML siap kirim berhasil diunduh! 🎉');
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      applyAndSaveDraft();
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'birthday-config.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          draftConfig = { ...getMasterConfigFromDOM(), ...parsed };
+          populateAdminFields();
+          showToast('Config JSON berhasil di-import!');
+        } catch (err) {
+          showToast('File JSON tidak valid!');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('reset-default-btn').addEventListener('click', () => {
+      if (confirm('Reset semua teks & foto ke template default master?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        draftConfig = getMasterConfigFromDOM();
+        config = JSON.parse(JSON.stringify(draftConfig));
+        populateAdminFields();
+        renderCardContent();
+        buildCandleTitle();
+        showToast('Direset ke default master!');
+      }
+    });
+
+    // PIN verification
+    function checkPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      const correct = config.adminPin || '1234';
+      if (entered === correct) {
+        isAdminUnlocked = true;
+        showAdminEditor();
+      } else {
+        showToast('PIN salah! Default: 1234');
+      }
+    }
+
+    document.getElementById('admin-pin-submit').addEventListener('click', checkPin);
+    document.getElementById('admin-pin-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPin();
+    });
+
+    // Admin Tabs
+    document.querySelectorAll('.admin-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('admin-fab').addEventListener('click', openAdminModal);
+    document.getElementById('admin-close-btn').addEventListener('click', closeAdminModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAdminModal();
+      }
+    });
+
+    /* ================= INIT ================= */
+    updateMusicUI();
+    renderCardContent();
+    startMatrixStage();
+
+    // Auto-open admin if ?admin=1 or #admin
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1' || window.location.hash === '#admin') {
+      openAdminModal();
+    }
+  </script>
+</body>
+</html>
