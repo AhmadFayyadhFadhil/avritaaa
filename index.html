@@ -272,36 +272,65 @@
       margin: 10px 0;
     }
 
-    .cat-svg-wrap {
+    .cat-mascot-wrap {
       position: relative;
-      width: clamp(220px, 46vw, 310px);
-      height: clamp(220px, 46vw, 310px);
-      animation: catBob 3.2s ease-in-out infinite;
+      width: clamp(210px, 46vw, 290px);
+      height: clamp(210px, 46vw, 290px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    @keyframes catBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+    .cat-mascot-shadow {
+      position: absolute;
+      bottom: 8px;
+      width: 58%;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 133, 193, 0.35) 0%, rgba(0, 0, 0, 0) 75%);
+      animation: catShadowPulse 2.4s ease-in-out infinite;
+      pointer-events: none;
     }
 
-    .guitar-arm {
-      transform-origin: 158px 168px;
-      animation: strum 0.55s ease-in-out infinite alternate;
+    .cat-mascot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 28px rgba(255, 133, 193, 0.3));
+      animation: catCuteDance 2.4s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+      transform-origin: center bottom;
+      will-change: transform;
+      cursor: pointer;
     }
 
-    @keyframes strum {
-      0% { transform: rotate(-7deg); }
-      100% { transform: rotate(9deg); }
+    .cat-mascot-img:active {
+      transform: scale(1.12, 0.88) !important;
     }
 
-    .cat-tail {
-      transform-origin: 96px 205px;
-      animation: tailWag 2.1s ease-in-out infinite alternate;
+    @keyframes catCuteDance {
+      0%, 100% {
+        transform: translateY(0px) rotate(-3deg) scale(1.02, 0.98);
+      }
+      25% {
+        transform: translateY(-14px) rotate(2deg) scale(0.98, 1.03);
+      }
+      50% {
+        transform: translateY(0px) rotate(4deg) scale(1.03, 0.97);
+      }
+      75% {
+        transform: translateY(-12px) rotate(-2deg) scale(0.98, 1.03);
+      }
     }
 
-    @keyframes tailWag {
-      0% { transform: rotate(-10deg); }
-      100% { transform: rotate(14deg); }
+    @keyframes catShadowPulse {
+      0%, 50%, 100% {
+        transform: scaleX(1.06);
+        opacity: 0.75;
+      }
+      25%, 75% {
+        transform: scaleX(0.82);
+        opacity: 0.4;
+      }
     }
 
     .music-notes {
@@ -1388,65 +1417,14 @@
     </div>
 
     <div class="cat-stage">
-      <div class="cat-svg-wrap">
+      <div class="cat-mascot-wrap">
         <div class="music-notes">
           <span class="note">♪</span>
           <span class="note">♫</span>
           <span class="note">♬</span>
         </div>
-        <!-- Cute Kawaii Cat Playing Guitar SVG -->
-        <svg viewBox="0 0 260 260" width="100%" height="100%" aria-label="Kucing lucu bermain gitar">
-          <!-- Crescent Moon / Cloud Base -->
-          <ellipse cx="130" cy="222" rx="82" ry="18" fill="rgba(255,255,255,0.14)" />
-          <path d="M55 215 Q130 238 205 215 Q130 250 55 215 Z" fill="#ffd166" opacity="0.85" />
-          <!-- Tail -->
-          <path class="cat-tail" d="M96 200 Q55 190 58 158 Q62 142 74 150 Q72 175 100 186" fill="none" stroke="#fff3f8" stroke-width="14" stroke-linecap="round" />
-          <!-- Body -->
-          <ellipse cx="130" cy="176" rx="42" ry="44" fill="#fff3f8" />
-          <ellipse cx="130" cy="182" rx="25" ry="28" fill="#ffe0ef" />
-          <!-- Ears -->
-          <polygon points="88,88 96,46 122,74" fill="#fff3f8" />
-          <polygon points="94,82 99,56 116,74" fill="#ff9ebb" />
-          <polygon points="172,88 164,46 138,74" fill="#fff3f8" />
-          <polygon points="166,82 161,56 144,74" fill="#ff9ebb" />
-          <!-- Party Hat -->
-          <polygon points="114,68 130,22 146,68" fill="#ff4da6" />
-          <line x1="120" y1="52" x2="140" y2="52" stroke="#ffd166" stroke-width="4" />
-          <circle cx="130" cy="20" r="6" fill="#ffd166" />
-          <!-- Head -->
-          <ellipse cx="130" cy="104" rx="46" ry="38" fill="#fff3f8" />
-          <!-- Cheeks -->
-          <ellipse cx="100" cy="112" rx="8" ry="5" fill="#ff9ebb" opacity="0.8" />
-          <ellipse cx="160" cy="112" rx="8" ry="5" fill="#ff9ebb" opacity="0.8" />
-          <!-- Eyes -->
-          <circle cx="112" cy="100" r="5.5" fill="#2c1e2e" />
-          <circle cx="110" cy="98" r="2" fill="#fff" />
-          <circle cx="148" cy="100" r="5.5" fill="#2c1e2e" />
-          <circle cx="146" cy="98" r="2" fill="#fff" />
-          <!-- Nose & Smile -->
-          <polygon points="127,108 133,108 130,112" fill="#ff6b9d" />
-          <path d="M123 115 Q130 121 137 115" fill="none" stroke="#2c1e2e" stroke-width="2.4" stroke-linecap="round" />
-          <!-- Whiskers -->
-          <line x1="76" y1="102" x2="94" y2="105" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
-          <line x1="75" y1="112" x2="94" y2="112" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
-          <line x1="166" y1="105" x2="184" y2="102" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
-          <line x1="166" y1="112" x2="185" y2="112" stroke="#d4b2c4" stroke-width="2" stroke-linecap="round" />
-          <!-- Guitar Neck -->
-          <rect x="135" y="138" width="68" height="10" rx="4" transform="rotate(-22 135 138)" fill="#8d5524" />
-          <rect x="192" y="113" width="16" height="14" rx="3" transform="rotate(-22 192 113)" fill="#5c3317" />
-          <!-- Guitar Body -->
-          <g transform="rotate(-14 130 175)">
-            <ellipse cx="118" cy="176" rx="26" ry="22" fill="#f4a261" stroke="#b5651d" stroke-width="3" />
-            <ellipse cx="144" cy="170" rx="20" ry="18" fill="#f4a261" stroke="#b5651d" stroke-width="3" />
-            <circle cx="128" cy="174" r="8" fill="#5c3317" />
-            <line x1="100" y1="176" x2="164" y2="168" stroke="#fff3f8" stroke-width="1.2" opacity="0.85" />
-          </g>
-          <!-- Strumming Arm -->
-          <g class="guitar-arm">
-            <path d="M162 156 Q150 174 132 178" fill="none" stroke="#fff3f8" stroke-width="13" stroke-linecap="round" />
-            <circle cx="130" cy="178" r="7" fill="#ffe0ef" />
-          </g>
-        </svg>
+        <div class="cat-mascot-shadow"></div>
+        <img id="cat-mascot-img" class="cat-mascot-img" src="cat-mascot.png" alt="Maskot Kucing Lucu" />
       </div>
     </div>
 
