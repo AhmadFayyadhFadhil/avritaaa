@@ -532,11 +532,30 @@
     .book-face {
       position: absolute;
       inset: 0;
+      transform: rotateY(0deg);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border-radius: 6px 18px 18px 6px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
+    }
+
+    .book-collage-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .book-collage-layer.visible {
+      z-index: 30;
+      pointer-events: auto;
+      opacity: 1;
     }
 
     @media (max-width: 859px) {
@@ -677,46 +696,42 @@
       color: #d61c72;
     }
 
-    /* ================= STAGE 5: HEART PHOTO COLLAGE FINALE ================= */
-    #stage-heart-collage {
-      background: radial-gradient(ellipse at top, #1d2559 0%, var(--night-2) 45%, var(--night-1) 100%);
-      padding: 56px 18px 90px;
-      overflow: hidden;
-    }
-
-    #stage-heart-collage.active {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
     .heart-collage-area {
       position: relative;
-      width: min(92vw, 440px);
-      height: min(86vw, 410px);
-      margin: 18px auto 26px;
+      width: 100%;
+      height: 100%;
+      margin: 0;
     }
 
     .heart-photo-tile {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: clamp(46px, 12vw, 62px);
-      height: clamp(46px, 12vw, 62px);
-      margin-left: calc(clamp(46px, 12vw, 62px) / -2);
-      margin-top: calc(clamp(46px, 12vw, 62px) / -2);
+      width: clamp(42px, 5vw, 54px);
+      height: clamp(42px, 5vw, 54px);
+      margin-left: calc(clamp(42px, 5vw, 54px) / -2);
+      margin-top: calc(clamp(42px, 5vw, 54px) / -2);
       border-radius: 10px;
       overflow: hidden;
-      border: 2.5px solid #fff;
+      border: 2px solid #fff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 77, 166, 0.45);
       cursor: pointer;
       opacity: 0;
-      transform: translate3d(0, 0, 0) scale(0.35);
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      transform: translate3d(0, 0, 0) scale(0.25);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
       will-change: transform, opacity;
       background: #fff;
+    }
+
+    @media (max-width: 859px) {
+      .heart-photo-tile {
+        width: clamp(24px, 6.2vw, 34px);
+        height: clamp(24px, 6.2vw, 34px);
+        margin-left: calc(clamp(24px, 6.2vw, 34px) / -2);
+        margin-top: calc(clamp(24px, 6.2vw, 34px) / -2);
+        border-radius: 6px;
+        border-width: 1.5px;
+      }
     }
 
     .heart-photo-tile:hover {
@@ -1415,7 +1430,7 @@
     </div>
   </section>
 
-  <!-- STAGE 4: MEMORY KAMU PRIT (3D BOOK) -->
+  <!-- STAGE 4: MEMORY KAMU PRIT (3D BOOK + INLINE HEART COLLAGE FINALE) -->
   <section id="stage-book" class="stage-scrollable">
     <div class="card-container" style="align-items:center;">
       <section class="gallery-section">
@@ -1423,27 +1438,11 @@
         <p class="gallery-sub">Usap atau klik buku untuk membalik halaman</p>
         <div id="book-wrapper" class="book-wrapper">
           <div id="memory-book" class="book"></div>
+          <div id="book-collage-layer" class="book-collage-layer">
+            <div id="heart-collage-area" class="heart-collage-area"></div>
+          </div>
         </div>
       </section>
-
-      <div class="card-footer-actions">
-        <button id="go-heart-collage-btn" class="btn-open-card" style="padding:11px 24px; font-size:0.95rem;">Lihat Kejutan Akhir</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- STAGE 5: HEART PHOTO COLLAGE FINALE -->
-  <section id="stage-heart-collage" class="stage-scrollable">
-    <div class="card-container" style="align-items:center; text-align:center;">
-      <div>
-        <h2 class="gallery-heading">Our Love Collage</h2>
-        <p class="gallery-sub">Klik foto mana saja untuk melihat lebih jelas</p>
-      </div>
-      <div id="heart-collage-area" class="heart-collage-area"></div>
-      <div class="card-footer-actions">
-        <button id="back-to-book-btn" class="btn-secondary">‹ Kembali ke Buku</button>
-        <button id="replay-finale-btn" class="btn-secondary">Putar Ulang</button>
-      </div>
     </div>
   </section>
 
@@ -1807,7 +1806,6 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
-      document.getElementById('stage-heart-collage').classList.remove('active');
 
       const canvas = document.getElementById('matrix-canvas');
       const ctx = canvas.getContext('2d');
@@ -2226,7 +2224,6 @@
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
-      document.getElementById('stage-heart-collage').classList.remove('active');
       document.getElementById('stage-sky').classList.add('active');
       buildCandleTitle();
       startStarsCanvas();
@@ -2347,7 +2344,19 @@
 
       const bookWrap = document.getElementById('book-wrapper');
       if (bookWrap) {
-        bookWrap.classList.toggle('is-open', currentBookPage > 0 && currentBookPage < totalBookSheets);
+        bookWrap.classList.toggle('is-open', currentBookPage > 0);
+      }
+
+      const collageLayer = document.getElementById('book-collage-layer');
+      if (collageLayer) {
+        if (currentBookPage >= totalBookSheets && totalBookSheets > 0) {
+          collageLayer.classList.add('visible');
+          renderInlineHeartCollage();
+        } else {
+          collageLayer.classList.remove('visible');
+          const area = document.getElementById('heart-collage-area');
+          if (area) area.innerHTML = '';
+        }
       }
     }
 
@@ -2598,7 +2607,6 @@
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
-      document.getElementById('stage-heart-collage').classList.remove('active');
       document.getElementById('stage-card').classList.add('active');
       const btnWrap = document.getElementById('continue-book-wrap');
       btnWrap.style.opacity = '0';
@@ -2620,7 +2628,6 @@
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
-      document.getElementById('stage-heart-collage').classList.remove('active');
       document.getElementById('stage-book').classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       currentBookPage = 0;
@@ -2628,47 +2635,67 @@
       startFloatingHeartsBg();
     }
 
-    function goToHeartCollageStage() {
-      currentStage = 'collage';
-      document.getElementById('stage-matrix').classList.remove('active');
-      document.getElementById('stage-sky').classList.remove('active');
-      document.getElementById('stage-card').classList.remove('active');
-      document.getElementById('stage-book').classList.remove('active');
-      document.getElementById('stage-heart-collage').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
+    function renderInlineHeartCollage() {
       const area = document.getElementById('heart-collage-area');
+      if (!area) return;
       area.innerHTML = '';
 
-      const photos = (config.photos && config.photos.length) ? config.photos : [{ src: '', caption: 'Kenangan Kita 💕', placeholderColor: '#ff85c1' }];
-      const totalTiles = 18;
-      const scaleX = area.clientWidth / 38;
-      const scaleY = area.clientHeight / 36;
+      const photos = (config.photos && config.photos.length) ? config.photos : [{ src: '', caption: 'Kenangan Kita', placeholderColor: '#ff85c1' }];
+      const totalTiles = 16;
+
+      // Sample heart curve with arc-length parameterization for even spacing
+      const samples = [];
+      let totalLen = 0;
+      let prevX = 0, prevY = 0;
+      const steps = 360;
+      for (let s = 0; s <= steps; s++) {
+        const t = (Math.PI * 2 * s) / steps;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        if (s > 0) {
+          totalLen += Math.hypot(hx - prevX, hy - prevY);
+        }
+        samples.push({ x: hx, y: hy, dist: totalLen });
+        prevX = hx;
+        prevY = hy;
+      }
+
+      const scaleX = (area.clientWidth || 320) / 38;
+      const scaleY = (area.clientHeight || 320) / 38;
 
       const tiles = [];
       for (let i = 0; i < totalTiles; i++) {
+        const targetDist = (i / totalTiles) * totalLen;
+        let pt = samples[0];
+        for (let k = 0; k < samples.length; k++) {
+          if (samples[k].dist >= targetDist) {
+            pt = samples[k];
+            break;
+          }
+        }
         const p = photos[i % photos.length];
         const src = p.src && p.src.trim() ? p.src : makePlaceholderPhoto(p.caption, p.placeholderColor || '#ff85c1', (i % photos.length) + 1);
-        const t = (Math.PI * 2 * i) / totalTiles;
-        const hx = 16 * Math.pow(Math.sin(t), 3) * scaleX;
-        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scaleY;
+        const tx = pt.x * scaleX;
+        const ty = pt.y * scaleY;
 
         const tile = document.createElement('div');
         tile.className = 'heart-photo-tile';
         tile.style.zIndex = String(i + 1);
         tile.innerHTML = `<img src="${src}" alt="Kenangan ${i + 1}" />`;
-        tile.addEventListener('click', () => openLightbox(src, p.caption || ''));
+        tile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLightbox(src, p.caption || '');
+        });
         area.appendChild(tile);
-        tiles.push({ el: tile, tx: hx, ty: hy, rot: (Math.random() - 0.5) * 14 });
+        tiles.push({ el: tile, tx, ty, rot: (Math.random() - 0.5) * 12 });
       }
 
-      // Trigger smooth spiral fan-out to heart shape
       requestAnimationFrame(() => {
         tiles.forEach((item, idx) => {
           setTimeout(() => {
             item.el.style.opacity = '1';
             item.el.style.transform = `translate3d(${item.tx.toFixed(1)}px, ${item.ty.toFixed(1)}px, 0) rotate(${item.rot.toFixed(1)}deg) scale(1)`;
-          }, 80 + idx * 65);
+          }, 120 + idx * 55);
         });
       });
     }
@@ -2677,18 +2704,6 @@
       playLoveTransition(() => {
         goToBookStage();
       });
-    });
-
-    document.getElementById('go-heart-collage-btn').addEventListener('click', () => {
-      goToHeartCollageStage();
-    });
-
-    document.getElementById('back-to-book-btn').addEventListener('click', () => {
-      goToBookStage();
-    });
-
-    document.getElementById('replay-finale-btn').addEventListener('click', () => {
-      startMatrixStage();
     });
 
     function startFloatingHeartsBg() {
