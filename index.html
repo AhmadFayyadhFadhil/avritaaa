@@ -1577,6 +1577,69 @@
       align-items: center;
     }
 
+    .camera-box {
+      width: 100%;
+      max-width: 440px;
+      background: #161124;
+      border: 1px solid rgba(255, 133, 193, 0.38);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .camera-preview-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 54vh;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0b0714;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-preview-wrap canvas,
+    .camera-preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      justify-content: flex-start;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e6d5ea;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: #ff4da6;
+      border-color: #ff4da6;
+      color: #fff;
+    }
+
     .toast {
       position: fixed;
       top: 20px;
@@ -1629,6 +1692,7 @@
   "creatorQuote2": "Apa pun yang terjadi ke depannya, tetap jadi Alvrita yang ceria dan selalu bahagia ya.",
   "creatorQuoteAuthor2": "Fayyadh",
   "creatorButtonText2": "Satu Lagi",
+  "lovePhotos": [],
   "photos": [
     {
       "src": "",
@@ -1726,7 +1790,8 @@
         </div>
       </section>
 
-      <div id="go-quote-wrap" style="text-align:center; opacity:0; pointer-events:none; transform:translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; margin-top: 8px;">
+      <div id="go-quote-wrap" style="text-align:center; opacity:0; pointer-events:none; transform:translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; margin-top: 8px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button id="add-love-photo-btn" class="btn-secondary" style="padding:12px 20px; font-size:0.92rem;">+ Tambah Foto (Kamera)</button>
         <button id="go-quote-btn" class="btn-open-card" style="padding:12px 26px; font-size:0.96rem;">Satu Lagi Dari Aku</button>
       </div>
     </div>
@@ -1808,6 +1873,50 @@
     </div>
   </div>
 
+  <!-- CAMERA FILTER MODAL -->
+  <div id="camera-modal" class="modal-backdrop">
+    <div class="camera-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-family:'Fredoka',sans-serif; color:#ffd6eb; font-size:1.1rem;">Kamera Kolase Love</h3>
+        <button id="camera-close-btn" class="admin-close-btn" type="button">✕</button>
+      </div>
+
+      <div class="camera-preview-wrap">
+        <video id="camera-video" autoplay playsinline muted style="display:none;"></video>
+        <canvas id="camera-canvas"></canvas>
+        <img id="camera-captured-img" src="" alt="Hasil Foto" style="display:none;" />
+        <div id="camera-fallback-msg" style="display:none; padding:20px; color:#d8bfd8; font-size:0.9rem;">
+          Kamera tidak tersedia atau izin ditolak. Kamu tetap bisa pilih foto dari galeri di bawah.
+        </div>
+      </div>
+
+      <div id="camera-filters" class="filter-pills">
+        <button class="filter-pill active" data-filter="normal" type="button">Normal</button>
+        <button class="filter-pill" data-filter="pink" type="button">Pinky Glow</button>
+        <button class="filter-pill" data-filter="kawaii" type="button">Kawaii Frame</button>
+        <button class="filter-pill" data-filter="cat" type="button">Cat Ears</button>
+        <button class="filter-pill" data-filter="bw" type="button">B&amp;W Klasik</button>
+        <button class="filter-pill" data-filter="retro" type="button">Retro</button>
+      </div>
+
+      <input id="camera-caption-input" type="text" placeholder="Caption singkat (opsional)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:#0e0a18; color:#fff; font-size:0.9rem;" />
+
+      <div id="camera-live-actions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="camera-flip-btn" class="btn-outline" type="button">Balik Kamera</button>
+        <button id="camera-snap-btn" class="btn-primary" type="button">Jepret Foto</button>
+        <label class="btn-outline" style="cursor:pointer;">
+          Galeri
+          <input id="camera-gallery-input" type="file" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div id="camera-confirm-actions" style="display:none; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="camera-retake-btn" class="btn-outline" type="button">Ulangi</button>
+        <button id="camera-save-btn" class="btn-primary" type="button">Masukkan ke Kolase Love</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADMIN PANEL MODAL -->
   <div id="admin-modal" class="modal-backdrop">
     <div class="admin-panel">
@@ -1878,6 +1987,9 @@
             </div>
             <span class="hint-text">Foto yang di-upload otomatis dikompres agar ringan saat di-export ke HTML siap kirim.</span>
             <div id="photo-admin-list" class="photo-admin-list"></div>
+            <hr style="border:none; border-top:1px dashed rgba(255,255,255,0.16); margin:8px 0;" />
+            <strong style="color:#ffd6eb; font-size:0.92rem;">Foto Tambahan Kolase Love (dari Kamera)</strong>
+            <div id="love-photo-admin-list" class="photo-admin-list"></div>
           </div>
 
           <!-- TAB 2B: QUOTE & CREATOR PHOTO -->
@@ -3323,7 +3435,9 @@
       if (!area) return;
       area.innerHTML = '';
 
-      const photos = (config.photos && config.photos.length) ? config.photos : [{ src: '', caption: 'Kenangan Kita', placeholderColor: '#ff85c1' }];
+      const basePhotos = (config.photos && config.photos.length) ? config.photos : [{ src: '', caption: 'Kenangan Kita', placeholderColor: '#ff85c1' }];
+      const extraLove = config.lovePhotos || [];
+      const photos = [...extraLove, ...basePhotos];
       const totalTiles = 16;
 
       // Sample heart curve with arc-length parameterization for even spacing
@@ -3612,7 +3726,231 @@
 
         list.appendChild(row);
       });
+
+      const loveList = document.getElementById('love-photo-admin-list');
+      if (loveList) {
+        loveList.innerHTML = '';
+        const loves = draftConfig.lovePhotos || [];
+        if (!loves.length) {
+          loveList.innerHTML = '<span class="hint-text">Belum ada foto tambahan dari kamera.</span>';
+        } else {
+          loves.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'photo-admin-item';
+            row.innerHTML = `
+              <img src="${p.src}" alt="Love ${idx + 1}" />
+              <input type="text" value="" placeholder="Caption..." />
+              <button class="btn-mini danger" title="Hapus">🗑️</button>
+            `;
+            const capInput = row.querySelector('input');
+            capInput.value = p.caption || '';
+            capInput.addEventListener('input', (e) => {
+              draftConfig.lovePhotos[idx].caption = e.target.value;
+            });
+            row.querySelector('button').addEventListener('click', () => {
+              draftConfig.lovePhotos.splice(idx, 1);
+              renderAdminPhotos();
+            });
+            loveList.appendChild(row);
+          });
+        }
+      }
     }
+
+    /* ================= LOVE CAMERA BOOTH ================= */
+    (function setupLoveCamera() {
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('camera-canvas');
+      const ctx = canvas.getContext('2d');
+      const capturedImg = document.getElementById('camera-captured-img');
+      const fallbackMsg = document.getElementById('camera-fallback-msg');
+      const liveActions = document.getElementById('camera-live-actions');
+      const confirmActions = document.getElementById('camera-confirm-actions');
+      const capInput = document.getElementById('camera-caption-input');
+
+      let stream = null;
+      let facingMode = 'user';
+      let currentFilter = 'normal';
+      let rafId = null;
+      let capturedDataUrl = '';
+
+      function drawCuteOverlay(c, w, h, filter) {
+        if (filter === 'pink') {
+          c.fillStyle = 'rgba(255, 77, 166, 0.16)';
+          c.fillRect(0, 0, w, h);
+        } else if (filter === 'retro') {
+          c.fillStyle = 'rgba(255, 209, 102, 0.14)';
+          c.fillRect(0, 0, w, h);
+        } else if (filter === 'kawaii') {
+          c.strokeStyle = '#ff85c1';
+          c.lineWidth = 18;
+          c.strokeRect(9, 9, w - 18, h - 18);
+          c.font = 'bold 28px serif';
+          c.fillStyle = '#ff4da6';
+          c.fillText('♥', 24, 44);
+          c.fillText('♥', w - 48, 44);
+          c.fillText('♥', 24, h - 24);
+          c.fillText('♥', w - 48, h - 24);
+          c.font = 'bold 20px Fredoka, sans-serif';
+          c.textAlign = 'center';
+          c.fillStyle = '#fff';
+          c.fillText('Alvrita ♥', w / 2, h - 24);
+          c.textAlign = 'start';
+        } else if (filter === 'cat') {
+          // Cute cat ears at top
+          c.fillStyle = '#ffb3d9';
+          c.beginPath();
+          c.moveTo(w * 0.2, h * 0.22); c.lineTo(w * 0.28, h * 0.04); c.lineTo(w * 0.38, h * 0.18); c.closePath(); c.fill();
+          c.beginPath();
+          c.moveTo(w * 0.8, h * 0.22); c.lineTo(w * 0.72, h * 0.04); c.lineTo(w * 0.62, h * 0.18); c.closePath(); c.fill();
+          // Blush cheeks & whiskers
+          c.fillStyle = 'rgba(255, 105, 180, 0.35)';
+          c.beginPath(); c.ellipse(w * 0.28, h * 0.64, 24, 13, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(w * 0.72, h * 0.64, 24, 13, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(w * 0.12, h * 0.58); c.lineTo(w * 0.24, h * 0.60);
+          c.moveTo(w * 0.11, h * 0.64); c.lineTo(w * 0.24, h * 0.64);
+          c.moveTo(w * 0.88, h * 0.58); c.lineTo(w * 0.76, h * 0.60);
+          c.moveTo(w * 0.89, h * 0.64); c.lineTo(w * 0.76, h * 0.64);
+          c.stroke();
+        }
+      }
+
+      function renderLoop() {
+        if (!stream || !modal.classList.contains('open') || capturedDataUrl) return;
+        if (video.readyState >= 2) {
+          const size = 560;
+          if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+          const vw = video.videoWidth || size;
+          const vh = video.videoHeight || size;
+          const side = Math.min(vw, vh);
+          const sx = (vw - side) / 2;
+          const sy = (vh - side) / 2;
+
+          ctx.save();
+          if (currentFilter === 'bw') ctx.filter = 'grayscale(100%) contrast(1.1)';
+          else if (currentFilter === 'retro') ctx.filter = 'sepia(35%) contrast(1.05) saturate(1.15)';
+          else if (currentFilter === 'pink') ctx.filter = 'brightness(1.06) saturate(1.2)';
+          else ctx.filter = 'none';
+
+          if (facingMode === 'user') {
+            ctx.translate(size, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+          ctx.restore();
+
+          drawCuteOverlay(ctx, size, size, currentFilter);
+        }
+        rafId = requestAnimationFrame(renderLoop);
+      }
+
+      function stopStream() {
+        cancelAnimationFrame(rafId);
+        if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+      }
+
+      async function startCamera() {
+        stopStream();
+        capturedDataUrl = '';
+        capturedImg.style.display = 'none';
+        canvas.style.display = 'block';
+        fallbackMsg.style.display = 'none';
+        liveActions.style.display = 'flex';
+        confirmActions.style.display = 'none';
+
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+          video.srcObject = stream;
+          await video.play();
+          renderLoop();
+        } catch (err) {
+          canvas.style.display = 'none';
+          fallbackMsg.style.display = 'block';
+        }
+      }
+
+      document.getElementById('add-love-photo-btn').addEventListener('click', () => {
+        capInput.value = '';
+        modal.classList.add('open');
+        startCamera();
+      });
+
+      document.getElementById('camera-close-btn').addEventListener('click', () => {
+        stopStream();
+        modal.classList.remove('open');
+      });
+
+      document.getElementById('camera-flip-btn').addEventListener('click', () => {
+        facingMode = facingMode === 'user' ? 'environment' : 'user';
+        startCamera();
+      });
+
+      document.querySelectorAll('#camera-filters .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#camera-filters .filter-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+        });
+      });
+
+      document.getElementById('camera-snap-btn').addEventListener('click', () => {
+        if (!stream) return;
+        capturedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        capturedImg.src = capturedDataUrl;
+        capturedImg.style.display = 'block';
+        canvas.style.display = 'none';
+        liveActions.style.display = 'none';
+        confirmActions.style.display = 'flex';
+      });
+
+      document.getElementById('camera-retake-btn').addEventListener('click', () => {
+        startCamera();
+      });
+
+      document.getElementById('camera-gallery-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          capturedDataUrl = await compressImageFile(file, 600, 0.82);
+          capturedImg.src = capturedDataUrl;
+          capturedImg.style.display = 'block';
+          canvas.style.display = 'none';
+          fallbackMsg.style.display = 'none';
+          liveActions.style.display = 'none';
+          confirmActions.style.display = 'flex';
+        } catch (err) {
+          showToast('Gagal memuat foto');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('camera-save-btn').addEventListener('click', () => {
+        if (!capturedDataUrl) return;
+        if (!Array.isArray(config.lovePhotos)) config.lovePhotos = [];
+        const newItem = {
+          src: capturedDataUrl,
+          caption: capInput.value.trim() || 'Selfie Love'
+        };
+        config.lovePhotos.unshift(newItem);
+        draftConfig.lovePhotos = JSON.parse(JSON.stringify(config.lovePhotos));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (err) {
+          showToast('Penyimpanan penuh, foto tampil sementara');
+        }
+        stopStream();
+        modal.classList.remove('open');
+        renderInlineHeartCollage();
+        showToast('Foto masuk ke kolase love & Admin!');
+      });
+    })();
 
     // Compress uploaded photo to keep storage & baked HTML fast
     function compressImageFile(file, maxDim = 900, quality = 0.8) {
