@@ -923,7 +923,6 @@
     <canvas id="heart-canvas"></canvas>
     <div class="matrix-center">
       <div id="matrix-word" class="matrix-word">3</div>
-      <div id="matrix-sub" class="matrix-sub">Tap di mana saja untuk musik 🎵</div>
     </div>
     <button id="skip-intro-btn" class="skip-btn">Lewati Intro →</button>
   </section>
@@ -1396,8 +1395,6 @@
 
       // Word sequence: 3 -> 2 -> 1 -> HAPPY -> BIRTHDAY -> TO -> YOU -> [NAME] -> Heart
       const wordEl = document.getElementById('matrix-word');
-      const subEl = document.getElementById('matrix-sub');
-      subEl.classList.add('show');
 
       const words = [
         '3', '2', '1',
@@ -1421,7 +1418,6 @@
       // Heart particle animation
       introTimeouts.push(setTimeout(() => {
         wordEl.classList.remove('show');
-        subEl.classList.remove('show');
         runHeartAnimation(hCanvas, hCtx);
       }, delay + 250));
 
