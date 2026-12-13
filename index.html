@@ -1282,7 +1282,7 @@
   "musicMode": "url",
   "musicUrl": "serta-mulia.aac",
   "musicTitle": "Serta Mulia - Sal Priadi",
-  "musicStartTime": 13,
+  "musicStartTime": 0,
   "adminPin": "1234",
   "photos": [
     {
@@ -1778,15 +1778,15 @@
 
     // Autoplay attempt + unlock audio on first user interaction if browser blocks autoplay
     function unlockAudioOnGesture() {
-      if (!isPlayingMusic) {
+      const audioEl = document.getElementById('custom-audio');
+      if (!isPlayingMusic || (audioEl && audioEl.paused && config.musicMode !== 'builtin')) {
+        isPlayingMusic = false;
         startMusic();
       }
-      if (isPlayingMusic) {
-        document.removeEventListener('pointerdown', unlockAudioOnGesture);
-        document.removeEventListener('keydown', unlockAudioOnGesture);
-      }
     }
-    document.addEventListener('pointerdown', unlockAudioOnGesture);
+    document.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+    document.addEventListener('touchend', unlockAudioOnGesture, { passive: true });
+    document.addEventListener('click', unlockAudioOnGesture, { passive: true });
     document.addEventListener('keydown', unlockAudioOnGesture);
 
     /* ================= STAGE 1: MATRIX PINK + HEART PARTICLES ================= */
