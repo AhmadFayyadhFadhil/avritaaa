@@ -31,7 +31,7 @@
       width: 100%;
       min-height: 100%;
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      background: #07020a;
+      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
       color: #fff;
       overflow-x: clip;
       scroll-behavior: smooth;
@@ -393,8 +393,8 @@
     /* ================= STAGE 3: ROMANTIC CARD & PHOTO COLLAGE ================= */
     #stage-card,
     #stage-book {
-      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
-      padding: 48px 16px 100px;
+      background: transparent;
+      padding: 64px 16px 100px;
     }
 
     #stage-book.active {
@@ -436,7 +436,8 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
+      display: none;
     }
 
     .card-container {
@@ -641,8 +642,8 @@
     /* ================= STAGE 5: CREATOR PHOTO & QUOTE ================= */
     #stage-quote,
     #stage-quote-2 {
-      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
-      padding: 48px 18px 96px;
+      background: transparent;
+      padding: 64px 18px 96px;
     }
 
     #stage-quote.active,
@@ -1585,9 +1586,11 @@
     </div>
   </section>
 
+  <!-- CUTE FLOATING BACKGROUND (STAGES 3-6) -->
+  <canvas id="hearts-bg-canvas"></canvas>
+
   <!-- STAGE 3: KARTU UCAPAN (TYPEWRITER) -->
   <section id="stage-card" class="stage-scrollable">
-    <canvas id="hearts-bg-canvas"></canvas>
     <div class="card-container">
       <article class="greeting-card">
         <span id="card-badge" class="card-badge">Happy Level Up Day</span>
@@ -2972,6 +2975,11 @@
       const idx = STAGE_ORDER.indexOf(stage);
       if (idx > highestStageIdx) highestStageIdx = idx;
 
+      const bgCanvas = document.getElementById('hearts-bg-canvas');
+      if (bgCanvas) {
+        bgCanvas.style.display = idx >= 2 ? 'block' : 'none';
+      }
+
       const prevBtn = document.getElementById('nav-prev-btn');
       const nextBtn = document.getElementById('nav-next-btn');
       if (!prevBtn || !nextBtn) return;
@@ -3180,16 +3188,31 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const sprite = createHeartSprite('#ff6ba8');
+      canvas.style.display = 'block';
 
-      const hearts = Array.from({ length: 26 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: Math.random() * 14 + 12,
-        speed: Math.random() * 0.8 + 0.4,
-        alpha: Math.random() * 0.4 + 0.15,
-        sway: Math.random() * Math.PI * 2
-      }));
+      const sprites = [
+        createHeartSprite('#ff6ba8'),
+        createHeartSprite('#ffb3d9'),
+        createFlowerSprite('#ffb3d9', '#ffd166', 5),
+        createFlowerSprite('#e0aaff', '#fff7b2', 5),
+        createGlowDotSprite('#ff85c1'),
+        createGlowDotSprite('#ffd166')
+      ];
+
+      const items = Array.from({ length: 38 }, () => {
+        const sIdx = Math.floor(Math.random() * sprites.length);
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: sIdx >= 4 ? (Math.random() * 16 + 16) : (Math.random() * 14 + 14),
+          speed: Math.random() * 0.65 + 0.35,
+          alpha: sIdx >= 4 ? (Math.random() * 0.25 + 0.12) : (Math.random() * 0.42 + 0.18),
+          sway: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.015,
+          sprite: sprites[sIdx]
+        };
+      });
 
       let lastTime = performance.now();
       function draw(now) {
@@ -3197,17 +3220,22 @@
         lastTime = now;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        for (let i = 0; i < hearts.length; i++) {
-          const h = hearts[i];
+        for (let i = 0; i < items.length; i++) {
+          const h = items[i];
           h.y -= h.speed * dt;
           h.sway += 0.02 * dt;
-          const x = h.x + Math.sin(h.sway) * 14;
-          if (h.y < -30) {
-            h.y = canvas.height + 30;
+          h.rot += h.vrot * dt;
+          const x = h.x + Math.sin(h.sway) * 16;
+          if (h.y < -40) {
+            h.y = canvas.height + 40;
             h.x = Math.random() * canvas.width;
           }
+          ctx.save();
           ctx.globalAlpha = h.alpha;
-          ctx.drawImage(sprite, x - h.size * 0.5, h.y - h.size * 0.5, h.size, h.size);
+          ctx.translate(x, h.y);
+          ctx.rotate(h.rot);
+          ctx.drawImage(h.sprite, -h.size * 0.5, -h.size * 0.5, h.size, h.size);
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
         if (currentStage === 'card' || currentStage === 'book' || currentStage === 'quote' || currentStage === 'quote2') {
