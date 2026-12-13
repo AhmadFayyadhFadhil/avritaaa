@@ -1210,6 +1210,7 @@
   "musicMode": "url",
   "musicUrl": "serta-mulia.aac",
   "musicTitle": "Serta Mulia - Sal Priadi",
+  "musicStartTime": 13,
   "adminPin": "1234",
   "photos": [
     {
@@ -1385,7 +1386,7 @@
   <canvas id="love-transition-canvas"></canvas>
 
   <!-- BACKGROUND AUDIO (AUTOPLAY) -->
-  <audio id="custom-audio" autoplay loop preload="auto"></audio>
+  <audio id="custom-audio" autoplay preload="auto"></audio>
 
   <!-- SUBTLE ADMIN TRIGGER -->
   <button id="admin-fab" class="admin-fab" title="Panel Admin (Master Editor)">⚙️</button>
@@ -1650,22 +1651,43 @@
     }
 
     let audioFallbackTriggered = false;
+    let startOffsetApplied = false;
     function startMusic() {
       if (isPlayingMusic) return;
       const audioEl = document.getElementById('custom-audio');
+      const startAt = Number(config.musicStartTime) || 0;
+
       if (config.musicMode !== 'builtin' && config.musicUrl && !audioFallbackTriggered) {
         const targetSrc = config.musicUrl;
         if (!audioEl.getAttribute('src') || audioEl.getAttribute('src') !== targetSrc) {
+          startOffsetApplied = false;
           audioEl.setAttribute('src', targetSrc);
         }
+        audioEl.onloadedmetadata = () => {
+          if (startAt > 0 && !startOffsetApplied) {
+            startOffsetApplied = true;
+            try { audioEl.currentTime = startAt; } catch (e) {}
+          }
+        };
+        audioEl.onended = () => {
+          audioEl.currentTime = startAt;
+          audioEl.play().catch(() => {});
+        };
         audioEl.onerror = () => {
           audioFallbackTriggered = true;
           isPlayingMusic = true;
           scheduleNextNote();
         };
+        if (startAt > 0 && audioEl.readyState >= 1 && !startOffsetApplied) {
+          startOffsetApplied = true;
+          try { audioEl.currentTime = startAt; } catch (e) {}
+        }
         const playPromise = audioEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
+            if (startAt > 0 && audioEl.currentTime < startAt - 0.5) {
+              try { audioEl.currentTime = startAt; } catch (e) {}
+            }
             isPlayingMusic = true;
             updateMusicUI();
           }).catch(() => {
