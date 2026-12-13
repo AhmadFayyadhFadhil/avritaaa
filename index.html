@@ -1769,7 +1769,7 @@
       const wordEl = document.getElementById('matrix-word');
       if (wordEl) wordEl.style.display = 'none';
 
-      const POOL_SIZE = 340;
+      const POOL_SIZE = 1200;
       const dotPink = createGlowDotSprite('#ff2e93');
       const dotSoft = createGlowDotSprite('#ffb3d9');
       const particles = Array.from({ length: POOL_SIZE }, () => ({
@@ -1777,8 +1777,8 @@
         y: Math.random() * hCanvas.height,
         tx: hCanvas.width / 2,
         ty: hCanvas.height / 2,
-        size: Math.random() * 5 + 7,
-        sprite: Math.random() > 0.3 ? dotPink : dotSoft
+        size: Math.random() * 4 + 9,
+        sprite: Math.random() > 0.25 ? dotPink : dotSoft
       }));
 
       let isHeartMode = false;
@@ -1790,10 +1790,10 @@
         drawFn(octx, ow, oh);
         const data = octx.getImageData(0, 0, ow, oh).data;
         const pts = [];
-        const step = 3;
+        const step = 2;
         for (let y = 0; y < oh; y += step) {
           for (let x = 0; x < ow; x += step) {
-            if (data[(y * ow + x) * 4 + 3] > 128) {
+            if (data[(y * ow + x) * 4 + 3] > 110) {
               pts.push({
                 x: screenW / 2 + (x - ow / 2) * scaleMult,
                 y: screenH / 2 + (y - oh / 2) * scaleMult
@@ -1802,13 +1802,9 @@
           }
         }
         if (!pts.length) return;
-        // Shuffle or evenly sample to POOL_SIZE
-        for (let i = pts.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp;
-        }
         for (let i = 0; i < POOL_SIZE; i++) {
-          const p = pts[i % pts.length];
+          const idx = Math.floor((i * pts.length) / POOL_SIZE);
+          const p = pts[idx];
           particles[i].tx = p.x;
           particles[i].ty = p.y;
         }
