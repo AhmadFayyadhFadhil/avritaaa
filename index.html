@@ -1150,6 +1150,34 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
+    .top-corner-nav {
+      position: fixed;
+      top: 16px;
+      z-index: 45;
+      background: rgba(18, 12, 30, 0.72);
+      border: 1px solid rgba(255, 133, 193, 0.35);
+      color: #ffe3f1;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-corner-nav:hover {
+      background: rgba(255, 77, 166, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .top-corner-nav.left { left: 16px; }
+    .top-corner-nav.right { right: 16px; }
+
     /* ================= LOVE GATE MODAL ================= */
     .love-gate-box {
       max-width: 440px;
@@ -1632,6 +1660,10 @@
   <!-- LOVE TRANSITION OVERLAY -->
   <canvas id="love-transition-canvas"></canvas>
 
+  <!-- TOP CORNER VISITED-TAB NAVIGATION -->
+  <button id="nav-prev-btn" class="top-corner-nav left">‹ Sebelumnya</button>
+  <button id="nav-next-btn" class="top-corner-nav right">Berikutnya ›</button>
+
   <!-- BACKGROUND AUDIO (AUTOPLAY) -->
   <audio id="custom-audio" autoplay preload="auto"></audio>
 
@@ -2048,6 +2080,7 @@
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-quote-2').classList.remove('active');
+      if (typeof updateTopNav === 'function') updateTopNav('matrix');
 
       const canvas = document.getElementById('matrix-canvas');
       const ctx = canvas.getContext('2d');
@@ -2454,7 +2487,9 @@
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
+      document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-sky').classList.add('active');
+      if (typeof updateTopNav === 'function') updateTopNav('sky');
       buildCandleTitle();
       startStarsCanvas();
     }
@@ -2930,7 +2965,46 @@
       if (auth2) auth2.textContent = config.creatorQuoteAuthor2 ? `— ${config.creatorQuoteAuthor2}` : '';
     }
 
-    function goToCardStage() {
+    const STAGE_ORDER = ['matrix', 'sky', 'card', 'book', 'quote', 'quote2'];
+    let highestStageIdx = 0;
+
+    function updateTopNav(stage) {
+      const idx = STAGE_ORDER.indexOf(stage);
+      if (idx > highestStageIdx) highestStageIdx = idx;
+
+      const prevBtn = document.getElementById('nav-prev-btn');
+      const nextBtn = document.getElementById('nav-next-btn');
+      if (!prevBtn || !nextBtn) return;
+
+      if (idx >= 2) {
+        prevBtn.style.display = 'inline-flex';
+        nextBtn.style.display = highestStageIdx > idx ? 'inline-flex' : 'none';
+      } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+      }
+    }
+
+    function navigateToStageByIdx(idx) {
+      const target = STAGE_ORDER[idx];
+      if (target === 'sky') goToSkyStage();
+      else if (target === 'card') goToCardStage(true);
+      else if (target === 'book') goToBookStage();
+      else if (target === 'quote') goToQuoteStage();
+      else if (target === 'quote2') goToQuoteStage2();
+    }
+
+    document.getElementById('nav-prev-btn').addEventListener('click', () => {
+      const idx = STAGE_ORDER.indexOf(currentStage);
+      if (idx > 1) navigateToStageByIdx(idx - 1);
+    });
+
+    document.getElementById('nav-next-btn').addEventListener('click', () => {
+      const idx = STAGE_ORDER.indexOf(currentStage);
+      if (idx >= 2 && idx < highestStageIdx) navigateToStageByIdx(idx + 1);
+    });
+
+    function goToCardStage(skipTyping = false) {
       currentStage = 'card';
       cancelAnimationFrame(starsAnimId);
       document.getElementById('stage-matrix').classList.remove('active');
@@ -2939,18 +3013,29 @@
       document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-card').classList.add('active');
+      updateTopNav('card');
       const btnWrap = document.getElementById('continue-book-wrap');
-      btnWrap.style.opacity = '0';
-      btnWrap.style.pointerEvents = 'none';
-      btnWrap.style.transform = 'translateY(12px)';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderCardContent();
       startFloatingHeartsBg();
-      typeGreetingMessage(config.cardMessage || '', () => {
+
+      if (skipTyping) {
+        clearTimeout(typingTimer);
+        document.getElementById('card-message').textContent = config.cardMessage || '';
+        document.getElementById('card-signature').style.opacity = '1';
         btnWrap.style.opacity = '1';
         btnWrap.style.pointerEvents = 'auto';
         btnWrap.style.transform = 'translateY(0)';
-      });
+      } else {
+        btnWrap.style.opacity = '0';
+        btnWrap.style.pointerEvents = 'none';
+        btnWrap.style.transform = 'translateY(12px)';
+        typeGreetingMessage(config.cardMessage || '', () => {
+          btnWrap.style.opacity = '1';
+          btnWrap.style.pointerEvents = 'auto';
+          btnWrap.style.transform = 'translateY(0)';
+        });
+      }
     }
 
     function goToBookStage() {
@@ -2962,6 +3047,7 @@
       document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-book').classList.add('active');
+      updateTopNav('book');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       currentBookPage = 0;
       updateBookState();
@@ -2976,6 +3062,7 @@
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote-2').classList.remove('active');
       document.getElementById('stage-quote').classList.add('active');
+      updateTopNav('quote');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderQuoteStageContent();
       startFloatingHeartsBg();
@@ -2989,6 +3076,7 @@
       document.getElementById('stage-book').classList.remove('active');
       document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-quote-2').classList.add('active');
+      updateTopNav('quote2');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderQuoteStageContent();
       startFloatingHeartsBg();
