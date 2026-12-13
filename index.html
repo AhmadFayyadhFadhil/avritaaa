@@ -590,6 +590,86 @@
 
     .book-front {
       transform: rotateY(0deg) translateZ(1px);
+      transition: visibility 0s linear 0s;
+    }
+
+    .book-sheet.flipped .book-front {
+      visibility: hidden;
+      transition: visibility 0s linear 0.25s;
+    }
+
+    /* ================= STAGE 5: CREATOR PHOTO & QUOTE ================= */
+    #stage-quote {
+      background: linear-gradient(160deg, #1b1029 0%, #2d1436 45%, #160c24 100%);
+      padding: 48px 18px 96px;
+    }
+
+    #stage-quote.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .quote-card {
+      max-width: 480px;
+      width: 100%;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 24px;
+      padding: 28px 24px 30px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 182, 217, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #ff4da6, #ffd166, #ff85c1);
+    }
+
+    .quote-photo-frame {
+      width: clamp(160px, 46vw, 220px);
+      height: clamp(160px, 46vw, 220px);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid #ffe3f1;
+      box-shadow: 0 12px 28px rgba(214, 28, 114, 0.2);
+      background: #f5ebf2;
+    }
+
+    .quote-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .quote-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.08rem, 2.8vw, 1.32rem);
+      line-height: 1.7;
+      color: #361f38;
+      white-space: pre-line;
+    }
+
+    .quote-author {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--pink-deep);
+      letter-spacing: 0.04em;
     }
 
     .book-collage-layer {
@@ -1365,6 +1445,10 @@
   "musicTitle": "Serta Mulia - Sal Priadi",
   "musicStartTime": 0,
   "adminPin": "1234",
+  "creatorPhoto": "",
+  "creatorQuote": "Nggak perlu nunggu momen besar buat bilang makasih. Cukup lihat kamu senyum dan bahagia hari ini aja, udah bikin hariku sempurna.",
+  "creatorQuoteAuthor": "Fayyadh",
+  "creatorButtonText": "Satu Lagi Dari Aku",
   "photos": [
     {
       "src": "",
@@ -1458,6 +1542,26 @@
           </div>
         </div>
       </section>
+
+      <div id="go-quote-wrap" style="text-align:center; opacity:0; pointer-events:none; transform:translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; margin-top: 8px;">
+        <button id="go-quote-btn" class="btn-open-card" style="padding:12px 26px; font-size:0.96rem;">Satu Lagi Dari Aku</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: FOTO & QUOTES DARI AKU -->
+  <section id="stage-quote" class="stage-scrollable">
+    <div class="card-container" style="align-items:center;">
+      <article class="quote-card">
+        <div class="quote-photo-frame">
+          <img id="quote-photo-img" src="" alt="Foto Pengirim" />
+        </div>
+        <blockquote id="quote-text-display" class="quote-text"></blockquote>
+        <div id="quote-author-display" class="quote-author"></div>
+      </article>
+      <div class="card-footer-actions">
+        <button id="back-from-quote-btn" class="btn-secondary">‹ Kembali ke Buku</button>
+      </div>
     </div>
   </section>
 
@@ -1513,6 +1617,7 @@
           <div class="admin-tabs">
             <button class="admin-tab active" data-tab="tab-general">📝 Teks & Nama</button>
             <button class="admin-tab" data-tab="tab-photos">📸 Galeri Foto</button>
+            <button class="admin-tab" data-tab="tab-quote">💬 Quote &amp; Fotoku</button>
             <button class="admin-tab" data-tab="tab-music">🎵 Musik</button>
             <button class="admin-tab" data-tab="tab-export">📦 Export Master</button>
           </div>
@@ -1560,6 +1665,34 @@
             </div>
             <span class="hint-text">Foto yang di-upload otomatis dikompres agar ringan saat di-export ke HTML siap kirim.</span>
             <div id="photo-admin-list" class="photo-admin-list"></div>
+          </div>
+
+          <!-- TAB 2B: QUOTE & CREATOR PHOTO -->
+          <div id="tab-quote" class="tab-pane">
+            <div class="field-group">
+              <label>Foto Kamu</label>
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <img id="cfg-creator-photo-preview" src="" alt="Preview" style="width:68px; height:68px; border-radius:12px; object-fit:cover; background:#0e0a18; border:1px solid rgba(255,255,255,0.16);" />
+                <label class="btn-primary" style="cursor:pointer; display:inline-block;">
+                  Upload Foto Kamu
+                  <input id="creator-photo-upload-input" type="file" accept="image/*" style="display:none;" />
+                </label>
+                <button id="creator-photo-clear-btn" class="btn-mini danger" type="button">Hapus Foto</button>
+              </div>
+              <input id="cfg-creator-photo-url" type="text" placeholder="Atau tempel URL foto di sini (opsional)" style="margin-top:6px;" />
+            </div>
+            <div class="field-group">
+              <label>Quotes Dari Kamu</label>
+              <textarea id="cfg-creator-quote" placeholder="Tulis quotes spesial dari kamu..."></textarea>
+            </div>
+            <div class="field-group">
+              <label>Nama di Bawah Quote</label>
+              <input id="cfg-creator-author" type="text" placeholder="Contoh: Fayyadh" />
+            </div>
+            <div class="field-group">
+              <label>Teks Tombol Lanjut di Buku</label>
+              <input id="cfg-creator-btn" type="text" placeholder="Contoh: Satu Lagi Dari Aku" />
+            </div>
           </div>
 
           <!-- TAB 3: MUSIC -->
@@ -1821,6 +1954,7 @@
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote').classList.remove('active');
 
       const canvas = document.getElementById('matrix-canvas');
       const ctx = canvas.getContext('2d');
@@ -2226,6 +2360,7 @@
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-sky').classList.add('active');
       buildCandleTitle();
       startStarsCanvas();
@@ -2350,14 +2485,25 @@
       }
 
       const collageLayer = document.getElementById('book-collage-layer');
+      const quoteWrap = document.getElementById('go-quote-wrap');
       if (collageLayer) {
         if (currentBookPage >= totalBookSheets && totalBookSheets > 0) {
           collageLayer.classList.add('visible');
           renderInlineHeartCollage();
+          if (quoteWrap) {
+            quoteWrap.style.opacity = '1';
+            quoteWrap.style.pointerEvents = 'auto';
+            quoteWrap.style.transform = 'translateY(0)';
+          }
         } else {
           collageLayer.classList.remove('visible');
           const area = document.getElementById('heart-collage-area');
           if (area) area.innerHTML = '';
+          if (quoteWrap) {
+            quoteWrap.style.opacity = '0';
+            quoteWrap.style.pointerEvents = 'none';
+            quoteWrap.style.transform = 'translateY(12px)';
+          }
         }
       }
     }
@@ -2405,10 +2551,13 @@
     })();
 
     function renderCardContent() {
-      document.getElementById('card-badge').textContent = config.cardBadge || 'Happy Level Up Day ✨';
-      document.getElementById('card-title').textContent = config.cardTitle || `Happy Birthday, ${config.recipientName}!`;
+      document.getElementById('card-badge').textContent = config.cardBadge || 'Happy Level Up Day';
+      document.getElementById('card-title').textContent = config.cardTitle || `Happy Birthday, ${config.recipientName}`;
       document.getElementById('card-message').textContent = config.cardMessage || '';
       document.getElementById('card-sender').textContent = config.senderName || '';
+      const goQuoteBtn = document.getElementById('go-quote-btn');
+      if (goQuoteBtn) goQuoteBtn.textContent = config.creatorButtonText || 'Satu Lagi Dari Aku';
+      renderQuoteStageContent();
 
       const book = document.getElementById('memory-book');
       book.innerHTML = '';
@@ -2603,12 +2752,26 @@
       requestAnimationFrame(animate);
     }
 
+    function renderQuoteStageContent() {
+      const img = document.getElementById('quote-photo-img');
+      const txt = document.getElementById('quote-text-display');
+      const auth = document.getElementById('quote-author-display');
+      if (img) {
+        img.src = (config.creatorPhoto && config.creatorPhoto.trim())
+          ? config.creatorPhoto
+          : makePlaceholderPhoto(config.creatorQuoteAuthor || 'Foto Kamu', '#ff4da6', 1);
+      }
+      if (txt) txt.textContent = config.creatorQuote ? `"${config.creatorQuote}"` : '';
+      if (auth) auth.textContent = config.creatorQuoteAuthor ? `— ${config.creatorQuoteAuthor}` : '';
+    }
+
     function goToCardStage() {
       currentStage = 'card';
       cancelAnimationFrame(starsAnimId);
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-card').classList.add('active');
       const btnWrap = document.getElementById('continue-book-wrap');
       btnWrap.style.opacity = '0';
@@ -2630,12 +2793,33 @@
       document.getElementById('stage-matrix').classList.remove('active');
       document.getElementById('stage-sky').classList.remove('active');
       document.getElementById('stage-card').classList.remove('active');
+      document.getElementById('stage-quote').classList.remove('active');
       document.getElementById('stage-book').classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       currentBookPage = 0;
       updateBookState();
       startFloatingHeartsBg();
     }
+
+    function goToQuoteStage() {
+      currentStage = 'quote';
+      document.getElementById('stage-matrix').classList.remove('active');
+      document.getElementById('stage-sky').classList.remove('active');
+      document.getElementById('stage-card').classList.remove('active');
+      document.getElementById('stage-book').classList.remove('active');
+      document.getElementById('stage-quote').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderQuoteStageContent();
+      startFloatingHeartsBg();
+    }
+
+    document.getElementById('go-quote-btn').addEventListener('click', () => {
+      goToQuoteStage();
+    });
+
+    document.getElementById('back-from-quote-btn').addEventListener('click', () => {
+      goToBookStage();
+    });
 
     function renderInlineHeartCollage() {
       const area = document.getElementById('heart-collage-area');
@@ -2744,7 +2928,7 @@
           ctx.drawImage(sprite, x - h.size * 0.5, h.y - h.size * 0.5, h.size, h.size);
         }
         ctx.globalAlpha = 1;
-        if (currentStage === 'card' || currentStage === 'book') {
+        if (currentStage === 'card' || currentStage === 'book' || currentStage === 'quote') {
           bgHeartsAnimId = requestAnimationFrame(draw);
         }
       }
@@ -2806,9 +2990,37 @@
       document.getElementById('cfg-music-mode').value = draftConfig.musicMode || 'builtin';
       document.getElementById('cfg-music-title').value = draftConfig.musicTitle || '';
       document.getElementById('cfg-music-url').value = draftConfig.musicMode === 'url' ? (draftConfig.musicUrl || '') : '';
+      document.getElementById('cfg-creator-quote').value = draftConfig.creatorQuote || '';
+      document.getElementById('cfg-creator-author').value = draftConfig.creatorQuoteAuthor || '';
+      document.getElementById('cfg-creator-btn').value = draftConfig.creatorButtonText || 'Satu Lagi Dari Aku';
+      document.getElementById('cfg-creator-photo-url').value = (draftConfig.creatorPhoto && !draftConfig.creatorPhoto.startsWith('data:')) ? draftConfig.creatorPhoto : '';
+      document.getElementById('cfg-creator-photo-preview').src = (draftConfig.creatorPhoto && draftConfig.creatorPhoto.trim())
+        ? draftConfig.creatorPhoto
+        : makePlaceholderPhoto('Foto Kamu', '#ff4da6', 1);
       toggleMusicModeInputs();
       renderAdminPhotos();
     }
+
+    document.getElementById('creator-photo-upload-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        draftConfig.creatorPhoto = dataUrl;
+        document.getElementById('cfg-creator-photo-preview').src = dataUrl;
+        document.getElementById('cfg-creator-photo-url').value = '';
+        showToast('Foto kamu berhasil dimuat!');
+      } catch (err) {
+        showToast('Gagal memproses foto');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('creator-photo-clear-btn').addEventListener('click', () => {
+      draftConfig.creatorPhoto = '';
+      document.getElementById('cfg-creator-photo-url').value = '';
+      document.getElementById('cfg-creator-photo-preview').src = makePlaceholderPhoto('Foto Kamu', '#ff4da6', 1);
+    });
 
     function toggleMusicModeInputs() {
       const mode = document.getElementById('cfg-music-mode').value;
@@ -2943,6 +3155,13 @@
       draftConfig.musicTitle = document.getElementById('cfg-music-title').value.trim() || 'Happy Birthday Melody ♪';
       if (draftConfig.musicMode === 'url') {
         draftConfig.musicUrl = document.getElementById('cfg-music-url').value.trim();
+      }
+      draftConfig.creatorQuote = document.getElementById('cfg-creator-quote').value;
+      draftConfig.creatorQuoteAuthor = document.getElementById('cfg-creator-author').value.trim();
+      draftConfig.creatorButtonText = document.getElementById('cfg-creator-btn').value.trim() || 'Satu Lagi Dari Aku';
+      const urlPhoto = document.getElementById('cfg-creator-photo-url').value.trim();
+      if (urlPhoto) {
+        draftConfig.creatorPhoto = urlPhoto;
       }
     }
 
