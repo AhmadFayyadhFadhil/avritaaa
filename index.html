@@ -715,6 +715,93 @@
       letter-spacing: 0.04em;
     }
 
+    /* ================= REPLY BOX & FLOATING BUBBLES ================= */
+    .quote-stage-layout {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .floating-replies-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .floating-reply-bubble {
+      position: absolute;
+      max-width: 220px;
+      background: rgba(255, 245, 250, 0.92);
+      color: #361f38;
+      padding: 10px 15px;
+      border-radius: 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 133, 193, 0.35);
+      border: 1.5px solid rgba(255, 133, 193, 0.6);
+      pointer-events: auto;
+      animation: replyFloat 4.2s ease-in-out infinite;
+      will-change: transform;
+      word-break: break-word;
+    }
+
+    @keyframes replyFloat {
+      0%, 100% { transform: translateY(0px) rotate(var(--r, -2deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--r, -2deg) * -0.6)); }
+    }
+
+    @media (max-width: 919px) {
+      .floating-replies-layer {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .floating-reply-bubble {
+        position: static;
+        max-width: 82vw;
+      }
+    }
+
+    .reply-box-form {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 133, 193, 0.38);
+      padding: 8px 8px 8px 16px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 5;
+    }
+
+    .reply-box-form input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      min-width: 0;
+    }
+
+    .reply-box-form input[type="text"]::placeholder {
+      color: #d8bfd8;
+    }
+
     .book-collage-layer {
       position: absolute;
       inset: 0;
@@ -1644,17 +1731,26 @@
     </div>
   </section>
 
-  <!-- STAGE 6: FOTO & QUOTES 2 -->
+  <!-- STAGE 6: FOTO & QUOTES 2 + KOTAK JAWABAN MENGAMBANG -->
   <section id="stage-quote-2" class="stage-scrollable">
-    <div class="card-container" style="align-items:center;">
-      <article class="quote-card">
+    <div class="card-container quote-stage-layout">
+      <article class="quote-card" style="position:relative; z-index:5;">
         <div class="quote-photo-frame">
           <img id="quote-photo-img-2" src="" alt="Foto Pengirim 2" />
         </div>
         <blockquote id="quote-text-display-2" class="quote-text"></blockquote>
         <div id="quote-author-display-2" class="quote-author"></div>
       </article>
-      <div class="card-footer-actions">
+
+      <div id="floating-replies-layer" class="floating-replies-layer"></div>
+
+      <form id="reply-box-form" class="reply-box-form" name="alvrita-replies" method="POST" data-netlify="true">
+        <input type="hidden" name="form-name" value="alvrita-replies" />
+        <input id="reply-input" name="reply" type="text" placeholder="Tulis jawabanmu di sini..." maxlength="140" required />
+        <button type="submit" class="btn-open-card" style="padding:10px 20px; font-size:0.9rem;">Kirim</button>
+      </form>
+
+      <div class="card-footer-actions" style="position:relative; z-index:5;">
         <button id="back-from-quote-2-btn" class="btn-secondary">‹ Sebelumnya</button>
       </div>
     </div>
@@ -3102,8 +3198,82 @@
       updateTopNav('quote2');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderQuoteStageContent();
+      renderFloatingReplies();
       startFloatingHeartsBg();
     }
+
+    const REPLIES_KEY = 'bday_replies_v1';
+    function loadReplies() {
+      try {
+        const raw = localStorage.getItem(REPLIES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveReplies(list) {
+      try {
+        localStorage.setItem(REPLIES_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function renderFloatingReplies() {
+      const layer = document.getElementById('floating-replies-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const replies = loadReplies();
+
+      const slots = [
+        { side: 'left', x: '2%', y: '8%', r: '-3deg' },
+        { side: 'right', x: '2%', y: '10%', r: '3deg' },
+        { side: 'left', x: '4%', y: '34%', r: '2deg' },
+        { side: 'right', x: '4%', y: '36%', r: '-2.5deg' },
+        { side: 'left', x: '1%', y: '60%', r: '-2deg' },
+        { side: 'right', x: '1%', y: '62%', r: '2.5deg' },
+        { side: 'left', x: '5%', y: '80%', r: '3deg' },
+        { side: 'right', x: '5%', y: '82%', r: '-3deg' }
+      ];
+
+      replies.forEach((text, idx) => {
+        const bubble = document.createElement('div');
+        bubble.className = 'floating-reply-bubble';
+        bubble.textContent = text;
+        const slot = slots[idx % slots.length];
+        bubble.style.setProperty('--r', slot.r);
+        bubble.style.animationDelay = `${(idx * 0.45).toFixed(2)}s`;
+        if (slot.side === 'left') bubble.style.left = slot.x;
+        else bubble.style.right = slot.x;
+        bubble.style.top = slot.y;
+        layer.appendChild(bubble);
+      });
+    }
+
+    document.getElementById('reply-box-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('reply-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const list = loadReplies();
+      list.push(val);
+      saveReplies(list);
+      input.value = '';
+      renderFloatingReplies();
+      showToast('Jawabanmu terkirim!');
+
+      // Also submit silently to Netlify Forms if hosted on Netlify
+      try {
+        const formData = new URLSearchParams();
+        formData.append('form-name', 'alvrita-replies');
+        formData.append('reply', val);
+        fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData.toString()
+        }).catch(() => {});
+      } catch (err) {}
+    });
 
     document.getElementById('book-left-page').addEventListener('click', (e) => {
       e.stopPropagation();
