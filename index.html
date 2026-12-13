@@ -540,6 +540,15 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
     }
 
+    .book-front {
+      transition: opacity 0.18s ease 0.24s;
+    }
+
+    .book-sheet.flipped .book-front {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .book-collage-layer {
       position: absolute;
       inset: 0;
@@ -556,6 +565,20 @@
       z-index: 30;
       pointer-events: auto;
       opacity: 1;
+    }
+
+    .book-collage-layer.visible .heart-collage-area {
+      animation: floatHeartCollage 4.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes floatHeartCollage {
+      0%, 100% {
+        transform: translate3d(12px, 0px, 0) rotate(-8deg) scale(1);
+      }
+      50% {
+        transform: translate3d(16px, -12px, 0) rotate(-4deg) scale(1.035);
+      }
     }
 
     @media (max-width: 859px) {
@@ -2430,7 +2453,7 @@
         sheet.className = 'book-sheet';
 
         const front = document.createElement('div');
-        front.className = 'book-face';
+        front.className = 'book-face book-front';
 
         if (item.type === 'cover') {
           front.classList.add('book-cover-design');
