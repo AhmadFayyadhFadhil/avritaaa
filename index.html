@@ -613,6 +613,75 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
+    /* ================= LOVE GATE MODAL ================= */
+    .love-gate-box {
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(160deg, #241436, #170d24);
+      border: 1px solid rgba(255, 133, 193, 0.42);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 77, 166, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .love-gate-emoji {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .love-gate-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      color: #ffd6eb;
+      margin-bottom: 8px;
+    }
+
+    .love-gate-sub {
+      font-size: 0.94rem;
+      color: #d8bfd8;
+      margin-bottom: 24px;
+      min-height: 22px;
+    }
+
+    .love-gate-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-love-yes {
+      background: linear-gradient(135deg, #ff4da6, #ff758f);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(255, 77, 166, 0.45);
+      transition: transform 0.22s ease, font-size 0.22s ease, padding 0.22s ease;
+    }
+
+    .btn-love-no {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e6d5ea;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.22s ease, opacity 0.22s ease, font-size 0.22s ease, padding 0.22s ease;
+    }
+
     /* ================= ADMIN PANEL ================= */
     .admin-panel {
       width: 100%;
@@ -922,7 +991,7 @@
     <canvas id="stars-canvas"></canvas>
     <div class="sky-header">
       <div id="candle-title" class="candle-title"></div>
-      <div id="sky-name" class="sky-name">Alvrita</div>
+      <div id="sky-name" class="sky-name">Alvrita Mylup</div>
     </div>
 
     <div class="cat-stage">
@@ -1031,6 +1100,19 @@
       <button id="lightbox-close" class="modal-close">✕</button>
       <img id="lightbox-img" src="" alt="Foto Kenangan" />
       <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- LOVE GATE MODAL -->
+  <div id="love-gate-modal" class="modal-backdrop">
+    <div class="love-gate-box">
+      <span id="love-gate-emoji" class="love-gate-emoji">🥺💕</span>
+      <h2 class="love-gate-title">Cinta ga sama Fayyadh?</h2>
+      <p id="love-gate-sub" class="love-gate-sub">Jawab dulu baru bisa buka kartu ucapan ✨</p>
+      <div class="love-gate-actions">
+        <button id="love-yes-btn" class="btn-love-yes">Suka 💖</button>
+        <button id="love-no-btn" class="btn-love-no">Nggak 🙈</button>
+      </div>
     </div>
   </div>
 
@@ -1578,7 +1660,7 @@
         container.appendChild(wordWrap);
       });
 
-      document.getElementById('sky-name').textContent = config.recipientName || 'Alvrita';
+      document.getElementById('sky-name').textContent = `${config.recipientName || 'Alvrita'} Mylup`;
     }
 
     function goToSkyStage() {
@@ -1623,7 +1705,71 @@
       drawStars();
     }
 
+    let loveNoCount = 0;
+    const loveTeaseMessages = [
+      'Yakin nggak nih? 🥺',
+      'Masa sih nggak? Coba pikir lagi deh 💕',
+      'Eits, tombol Nggak-nya mengecil tuh 😜',
+      'Jangan pencet Nggak mulu dong 😭❤️',
+      'Tombol Suka udah gede banget nih, pencet aja! 💖',
+      'Udah nggak bisa nolak lagi kan? 😆💕'
+    ];
+
+    function openLoveGate() {
+      loveNoCount = 0;
+      const yesBtn = document.getElementById('love-yes-btn');
+      const noBtn = document.getElementById('love-no-btn');
+      const subEl = document.getElementById('love-gate-sub');
+      const emojiEl = document.getElementById('love-gate-emoji');
+
+      yesBtn.style.fontSize = '1.05rem';
+      yesBtn.style.padding = '12px 28px';
+      noBtn.style.display = 'inline-block';
+      noBtn.style.fontSize = '1rem';
+      noBtn.style.padding = '12px 24px';
+      noBtn.style.opacity = '1';
+      subEl.textContent = 'Jawab dulu baru bisa buka kartu ucapan ✨';
+      emojiEl.textContent = '🥺💕';
+
+      document.getElementById('love-gate-modal').classList.add('open');
+    }
+
     document.getElementById('open-card-btn').addEventListener('click', () => {
+      openLoveGate();
+    });
+
+    document.getElementById('love-no-btn').addEventListener('click', () => {
+      loveNoCount++;
+      const yesBtn = document.getElementById('love-yes-btn');
+      const noBtn = document.getElementById('love-no-btn');
+      const subEl = document.getElementById('love-gate-sub');
+      const emojiEl = document.getElementById('love-gate-emoji');
+
+      // Grow Suka button bigger and bigger
+      const yesFont = Math.min(1.05 + loveNoCount * 0.35, 3.1);
+      const yesPadV = Math.min(12 + loveNoCount * 6, 36);
+      const yesPadH = Math.min(28 + loveNoCount * 12, 76);
+      yesBtn.style.fontSize = `${yesFont.toFixed(2)}rem`;
+      yesBtn.style.padding = `${yesPadV}px ${yesPadH}px`;
+
+      // Shrink Nggak button smaller and smaller
+      const noFont = Math.max(1 - loveNoCount * 0.14, 0.35);
+      const noPadV = Math.max(12 - loveNoCount * 1.6, 3);
+      const noPadH = Math.max(24 - loveNoCount * 3.2, 6);
+      noBtn.style.fontSize = `${noFont.toFixed(2)}rem`;
+      noBtn.style.padding = `${noPadV}px ${noPadH}px`;
+      noBtn.style.opacity = `${Math.max(1 - loveNoCount * 0.13, 0.25)}`;
+
+      if (loveNoCount >= 6) {
+        noBtn.style.display = 'none';
+      }
+
+      emojiEl.textContent = loveNoCount >= 4 ? '😭💘' : '🥺👉👈';
+      subEl.textContent = loveTeaseMessages[(loveNoCount - 1) % loveTeaseMessages.length];
+    });
+
+    document.getElementById('love-yes-btn').addEventListener('click', () => {
+      document.getElementById('love-gate-modal').classList.remove('open');
       goToCardStage();
     });
 
