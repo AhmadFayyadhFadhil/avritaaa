@@ -517,6 +517,40 @@
       line-height: 1.5;
     }
 
+    .card-peeking-cat {
+      position: absolute;
+      right: -76px;
+      top: 46px;
+      width: 145px;
+      height: auto;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+      animation: catPeek 4.6s ease-in-out infinite;
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    @keyframes catPeek {
+      0%, 100% { transform: translateX(-18px) rotate(12deg); }
+      45%, 65% { transform: translateX(12px) rotate(22deg); }
+    }
+
+    @media (max-width: 960px) {
+      .card-peeking-cat {
+        right: -12px;
+        top: -42px;
+        width: 94px;
+        transform-origin: bottom center;
+        animation: catPeekMobile 4.4s ease-in-out infinite;
+      }
+
+      @keyframes catPeekMobile {
+        0%, 100% { transform: translateY(14px) rotate(-6deg); }
+        45%, 65% { transform: translateY(-6px) rotate(6deg); }
+      }
+    }
+
     /* 3D Memory Book Album */
     .gallery-section {
       width: 100%;
@@ -1760,8 +1794,9 @@
 
   <!-- STAGE 3: KARTU UCAPAN (TYPEWRITER) -->
   <section id="stage-card" class="stage-scrollable">
-    <div class="card-container">
-      <article class="greeting-card">
+    <div class="card-container" style="position:relative;">
+      <img src="cat-mascot.png" class="card-peeking-cat" alt="Kucing Ngintip" />
+      <article class="greeting-card" style="position:relative; z-index:2;">
         <span id="card-badge" class="card-badge">Happy Level Up Day</span>
         <h1 id="card-title" class="card-title">Happy Birthday, Alvrita Mylup</h1>
         <div id="card-message" class="card-message"></div>
@@ -1769,6 +1804,9 @@
           <span id="card-sender">With all my love, Fayyadh</span>
         </div>
       </article>
+      <div id="finish-typing-wrap" style="text-align:center;">
+        <button id="finish-typing-btn" class="btn-secondary" style="padding:9px 20px; font-size:0.86rem;">Lihat Akhir</button>
+      </div>
       <div id="continue-book-wrap" style="text-align:center; opacity:0; pointer-events:none; transform:translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease;">
         <button id="continue-book-btn" class="btn-open-card">Lanjut gih cantik</button>
       </div>
@@ -3268,6 +3306,7 @@
       document.getElementById('stage-card').classList.add('active');
       updateTopNav('card');
       const btnWrap = document.getElementById('continue-book-wrap');
+      const finishWrap = document.getElementById('finish-typing-wrap');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderCardContent();
       startFloatingHeartsBg();
@@ -3276,20 +3315,27 @@
         clearTimeout(typingTimer);
         document.getElementById('card-message').textContent = config.cardMessage || '';
         document.getElementById('card-signature').style.opacity = '1';
+        if (finishWrap) finishWrap.style.display = 'none';
         btnWrap.style.opacity = '1';
         btnWrap.style.pointerEvents = 'auto';
         btnWrap.style.transform = 'translateY(0)';
       } else {
+        if (finishWrap) finishWrap.style.display = 'block';
         btnWrap.style.opacity = '0';
         btnWrap.style.pointerEvents = 'none';
         btnWrap.style.transform = 'translateY(12px)';
         typeGreetingMessage(config.cardMessage || '', () => {
+          if (finishWrap) finishWrap.style.display = 'none';
           btnWrap.style.opacity = '1';
           btnWrap.style.pointerEvents = 'auto';
           btnWrap.style.transform = 'translateY(0)';
         });
       }
     }
+
+    document.getElementById('finish-typing-btn').addEventListener('click', () => {
+      goToCardStage(true);
+    });
 
     function goToBookStage() {
       currentStage = 'book';
