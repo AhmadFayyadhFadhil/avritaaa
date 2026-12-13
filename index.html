@@ -3442,7 +3442,13 @@
       renderFloatingReplies();
       showToast('Jawabanmu terkirim!');
 
-      // Also submit silently to Netlify Forms if hosted on Netlify
+      // Sync to backend (Netlify Blobs) + Netlify Forms
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'addReply', reply: val })
+      }).catch(() => {});
+
       try {
         const formData = new URLSearchParams();
         formData.append('form-name', 'alvrita-replies');
@@ -3994,12 +4000,18 @@
         stopStream();
         modal.classList.remove('open');
         renderInlineHeartCollage();
-        showToast('Foto masuk ke kolase love & Admin!');
+        showToast('Foto masuk ke kolase love & Server!');
+
+        fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'addLovePhoto', photo: newItem })
+        }).catch(() => {});
       });
     })();
 
     // Compress uploaded photo to keep storage & baked HTML fast
-    function compressImageFile(file, maxDim = 900, quality = 0.8) {
+    function compressImageFile(file, maxDim = 780, quality = 0.76) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -4103,13 +4115,58 @@
       }
     }
 
+    async function saveConfigToBackend(cfg) {
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveConfig',
+            pin: document.getElementById('admin-pin-input').value.trim() || cfg.adminPin || '1234',
+            config: cfg
+          })
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        return Boolean(data && data.ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function syncFromBackend() {
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.config) {
+          config = { ...getMasterConfigFromDOM(), ...data.config };
+          draftConfig = JSON.parse(JSON.stringify(config));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+          renderCardContent();
+          buildCandleTitle();
+          updateMusicUI();
+          if (currentStage === 'book' && currentBookPage >= totalBookSheets) {
+            renderInlineHeartCollage();
+          }
+          if (isAdminUnlocked) {
+            populateAdminFields();
+          }
+        }
+        if (data && Array.isArray(data.replies) && data.replies.length) {
+          saveReplies(data.replies);
+          renderFloatingReplies();
+        }
+      } catch (e) {}
+    }
+
     function applyAndSaveDraft() {
       collectDraftFromInputs();
       config = JSON.parse(JSON.stringify(draftConfig));
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch (e) {
-        showToast('Peringatan: Ukuran data terlalu besar untuk localStorage, gunakan Download HTML!');
+        showToast('Peringatan: Ukuran data terlalu besar untuk localStorage!');
       }
       renderCardContent();
       buildCandleTitle();
@@ -4121,10 +4178,11 @@
       }
     }
 
-    document.getElementById('admin-save-preview-btn').addEventListener('click', () => {
+    document.getElementById('admin-save-preview-btn').addEventListener('click', async () => {
       applyAndSaveDraft();
+      const savedRemote = await saveConfigToBackend(config);
       closeAdminModal();
-      showToast('Perubahan disimpan & diterapkan! ✨');
+      showToast(savedRemote ? 'Tersimpan permanen di Server! ✨' : 'Tersimpan di Browser! ✨');
     });
 
     // Bake current config into a standalone index.html download
@@ -4225,6 +4283,7 @@
     renderCardContent();
     startMatrixStage();
     startMusic();
+    syncFromBackend();
 
     // Auto-open admin if ?admin=1 or #admin
     const params = new URLSearchParams(window.location.search);
