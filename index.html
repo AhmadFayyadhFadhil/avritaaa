@@ -581,7 +581,6 @@
     .book-face {
       position: absolute;
       inset: 0;
-      transform: rotateY(0deg);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border-radius: 6px 18px 18px 6px;
@@ -590,12 +589,7 @@
     }
 
     .book-front {
-      transition: opacity 0.18s ease 0.24s;
-    }
-
-    .book-sheet.flipped .book-front {
-      opacity: 0;
-      pointer-events: none;
+      transform: rotateY(0deg) translateZ(1px);
     }
 
     .book-collage-layer {
@@ -704,7 +698,7 @@
     }
 
     .book-back {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
       border-radius: 18px 6px 6px 18px;
       background: linear-gradient(135deg, #fdf3f8, #f8e4ef);
       display: flex;
@@ -2473,7 +2467,7 @@
         const back = document.createElement('div');
         back.className = 'book-face book-back';
         back.innerHTML = idx === totalBookSheets - 1
-          ? '<div>Terima kasih sudah membaca setiap halaman kenangan kita.<br><br><small style="opacity:0.75;">Klik tombol Sebelumnya untuk membalik kembali</small></div>'
+          ? '<div>Terima kasih sudah membaca setiap halaman kenangan kita.<br><br><small style="opacity:0.75;">Usap atau klik untuk membalik kembali</small></div>'
           : '<div>Every moment with you is my favorite memory</div>';
 
         sheet.appendChild(front);
