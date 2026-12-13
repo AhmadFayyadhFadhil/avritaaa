@@ -6,7 +6,7 @@
   <title>Happy Birthday, Alvrita</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
       --pink-neon: #ff4da6;
@@ -183,54 +183,74 @@
 
     .candle-title {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 6px 14px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
-    .candle-word {
-      display: inline-flex;
-      gap: 4px;
-    }
-
-    .candle-letter {
+    .signature-wrap {
       position: relative;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-family: 'Fredoka', system-ui, sans-serif;
-      font-size: clamp(2rem, 6.2vw, 3.8rem);
-      font-weight: 700;
-      padding: 4px 7px 2px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
-      animation: floatLetter 3s ease-in-out infinite;
+      padding: 4px 12px;
     }
 
-    .candle-letter::before {
-      content: '';
-      position: absolute;
-      top: -13px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 12px;
-      background: radial-gradient(circle at 50% 70%, #fff7b2 0%, #ffb703 55%, #fb5607 100%);
-      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
-      box-shadow: 0 0 10px #ffb703, 0 0 18px rgba(255, 183, 3, 0.7);
-      animation: flicker 0.9s ease-in-out infinite alternate;
+    .signature-text {
+      font-family: 'Great Vibes', 'Playfair Display', cursive;
+      font-size: clamp(3rem, 10vw, 5.2rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: #fff6fb;
+      text-shadow: 0 0 20px rgba(255, 133, 193, 0.68);
+      white-space: nowrap;
+      animation: signatureWrite 4.8s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+      will-change: clip-path, opacity;
     }
 
-    @keyframes flicker {
-      0% { transform: translateX(-50%) scale(0.92) rotate(-3deg); opacity: 0.9; }
-      100% { transform: translateX(-50%) scale(1.08) rotate(3deg); opacity: 1; }
+    .signature-line {
+      height: 2px;
+      margin-top: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ff85c1, #ffd166, transparent);
+      animation: signatureLine 4.8s cubic-bezier(0.37, 0, 0.23, 1) infinite;
     }
 
-    @keyframes floatLetter {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+    @keyframes signatureWrite {
+      0% {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0.25;
+      }
+      45% {
+        clip-path: inset(0 0% 0 0);
+        opacity: 1;
+      }
+      82% {
+        clip-path: inset(0 0% 0 0);
+        opacity: 1;
+      }
+      95%, 100% {
+        clip-path: inset(0 0% 0 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes signatureLine {
+      0%, 15% {
+        width: 0%;
+        opacity: 0;
+      }
+      50% {
+        width: 82%;
+        opacity: 0.85;
+      }
+      82% {
+        width: 82%;
+        opacity: 0.85;
+      }
+      95%, 100% {
+        width: 82%;
+        opacity: 0;
+      }
     }
 
     .sky-name {
@@ -2218,25 +2238,12 @@
 
     function buildCandleTitle() {
       const container = document.getElementById('candle-title');
-      container.innerHTML = '';
-      const palette = ['#ff4da6', '#ffd166', '#64dfdf', '#ff9e7d', '#c77dff', '#80ed99'];
-      const words = ['HAPPY', 'BIRTHDAY'];
-      let colorIdx = 0;
-
-      words.forEach((word) => {
-        const wordWrap = document.createElement('div');
-        wordWrap.className = 'candle-word';
-        for (const ch of word) {
-          const span = document.createElement('span');
-          span.className = 'candle-letter';
-          span.textContent = ch;
-          span.style.color = palette[colorIdx % palette.length];
-          span.style.animationDelay = `${(colorIdx * 0.14).toFixed(2)}s`;
-          wordWrap.appendChild(span);
-          colorIdx++;
-        }
-        container.appendChild(wordWrap);
-      });
+      container.innerHTML = `
+        <div class="signature-wrap">
+          <span class="signature-text">Happy Birthday</span>
+          <span class="signature-line"></span>
+        </div>
+      `;
 
       document.getElementById('sky-name').textContent = `${config.recipientName || 'Alvrita'} Mylup`;
     }
