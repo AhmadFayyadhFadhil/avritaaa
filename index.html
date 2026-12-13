@@ -538,59 +538,7 @@
       transform: translateY(-2px);
     }
 
-    /* ================= FLOATING MUSIC PLAYER & ADMIN TRIGGER ================= */
-    .music-pill {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(18, 12, 30, 0.78);
-      border: 1px solid rgba(255, 133, 193, 0.35);
-      backdrop-filter: blur(12px);
-      padding: 8px 14px 8px 10px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      max-width: calc(100vw - 90px);
-    }
-
-    .music-toggle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #ff4da6, #ff85c1);
-      color: #fff;
-      font-size: 0.95rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .music-info {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .music-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #ffe3f1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
-    }
-
-    .music-status {
-      font-size: 0.7rem;
-      color: #c7a9c9;
-    }
+    /* ================= ADMIN TRIGGER ================= */
 
     .admin-fab {
       position: fixed;
@@ -940,9 +888,9 @@
   "cardBadge": "Special Birthday Wish ✨",
   "cardTitle": "Selamat Ulang Tahun, Alvrita! 🎂",
   "cardMessage": "Hari ini adalah hari yang spesial, karena di hari inilah seseorang yang paling berarti dalam hidupku lahir ke dunia.\n\nTerima kasih sudah menjadi alasan di balik setiap senyum dan tawa, sudah menemani di saat senang maupun susah, dan selalu menghadirkan warna indah di setiap hariku.\n\nSemoga di usia yang baru ini, semua impian dan harapanmu tercapai, selalu diberi kesehatan, kebahagiaan yang melimpah, dan cinta yang tak pernah berkurang.\n\nHappy birthday, Alvrita. Stay awesome & always be mine! 💕",
-  "musicMode": "builtin",
-  "musicUrl": "",
-  "musicTitle": "Happy Birthday Melody ♪",
+  "musicMode": "url",
+  "musicUrl": "serta-mulia.mp3",
+  "musicTitle": "Serta Mulia - Sal Priadi",
   "adminPin": "1234",
   "photos": [
     {
@@ -1082,15 +1030,8 @@
     </div>
   </section>
 
-  <!-- FLOATING MUSIC PLAYER -->
-  <div class="music-pill">
-    <button id="music-toggle-btn" class="music-toggle" title="Putar / Jeda Musik">▶</button>
-    <div class="music-info">
-      <span id="music-title-label" class="music-title">Happy Birthday Melody ♪</span>
-      <span id="music-status-label" class="music-status">Tap untuk putar</span>
-    </div>
-  </div>
-  <audio id="custom-audio" loop preload="auto"></audio>
+  <!-- BACKGROUND AUDIO (AUTOPLAY) -->
+  <audio id="custom-audio" autoplay loop preload="auto"></audio>
 
   <!-- SUBTLE ADMIN TRIGGER -->
   <button id="admin-fab" class="admin-fab" title="Panel Admin (Master Editor)">⚙️</button>
@@ -1326,7 +1267,7 @@
     }
 
     function scheduleNextNote() {
-      if (!isPlayingMusic || config.musicMode !== 'builtin') return;
+      if (!isPlayingMusic || (config.musicMode !== 'builtin' && !audioFallbackTriggered)) return;
       const [freq, dur] = HB_MELODY[noteIndex % HB_MELODY.length];
       playTone(freq, dur * 0.92);
       noteIndex++;
@@ -1337,22 +1278,34 @@
       const btn = document.getElementById('music-toggle-btn');
       const title = document.getElementById('music-title-label');
       const status = document.getElementById('music-status-label');
-      title.textContent = config.musicTitle || 'Happy Birthday Melody ♪';
-      btn.textContent = isPlayingMusic ? '❚❚' : '▶';
-      status.textContent = isPlayingMusic ? 'Sedang diputar' : 'Dijeda / Tap untuk putar';
+      if (title) title.textContent = config.musicTitle || 'Serta Mulia - Sal Priadi';
+      if (btn) btn.textContent = isPlayingMusic ? '❚❚' : '▶';
+      if (status) status.textContent = isPlayingMusic ? 'Sedang diputar' : 'Dijeda / Tap untuk putar';
     }
 
+    let audioFallbackTriggered = false;
     function startMusic() {
       if (isPlayingMusic) return;
       const audioEl = document.getElementById('custom-audio');
-      if (config.musicMode !== 'builtin' && config.musicUrl) {
-        if (audioEl.src !== config.musicUrl) {
-          audioEl.src = config.musicUrl;
+      if (config.musicMode !== 'builtin' && config.musicUrl && !audioFallbackTriggered) {
+        const targetSrc = config.musicUrl;
+        if (!audioEl.getAttribute('src') || audioEl.getAttribute('src') !== targetSrc) {
+          audioEl.setAttribute('src', targetSrc);
         }
-        audioEl.play().then(() => {
+        audioEl.onerror = () => {
+          audioFallbackTriggered = true;
           isPlayingMusic = true;
-          updateMusicUI();
-        }).catch(() => {});
+          scheduleNextNote();
+        };
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            isPlayingMusic = true;
+            updateMusicUI();
+          }).catch(() => {
+            isPlayingMusic = false;
+          });
+        }
       } else {
         isPlayingMusic = true;
         updateMusicUI();
@@ -1368,23 +1321,18 @@
       updateMusicUI();
     }
 
-    function toggleMusic() {
-      if (isPlayingMusic) stopMusic();
-      else startMusic();
-    }
-
-    document.getElementById('music-toggle-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleMusic();
-    });
-
-    // Unlock audio on first user tap anywhere
-    document.addEventListener('pointerdown', function unlockOnce() {
+    // Autoplay attempt + unlock audio on first user interaction if browser blocks autoplay
+    function unlockAudioOnGesture() {
       if (!isPlayingMusic) {
         startMusic();
       }
-      document.removeEventListener('pointerdown', unlockOnce);
-    }, { once: true });
+      if (isPlayingMusic) {
+        document.removeEventListener('pointerdown', unlockAudioOnGesture);
+        document.removeEventListener('keydown', unlockAudioOnGesture);
+      }
+    }
+    document.addEventListener('pointerdown', unlockAudioOnGesture);
+    document.addEventListener('keydown', unlockAudioOnGesture);
 
     /* ================= STAGE 1: MATRIX PINK + HEART PARTICLES ================= */
     let matrixAnimId = null;
@@ -1893,6 +1841,7 @@
       }
       renderCardContent();
       buildCandleTitle();
+      audioFallbackTriggered = false;
       updateMusicUI();
       if (isPlayingMusic) {
         stopMusic();
@@ -2003,6 +1952,7 @@
     updateMusicUI();
     renderCardContent();
     startMatrixStage();
+    startMusic();
 
     // Auto-open admin if ?admin=1 or #admin
     const params = new URLSearchParams(window.location.search);
