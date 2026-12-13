@@ -139,26 +139,14 @@
       opacity: 0.9;
     }
 
-    .skip-btn {
+    #flower-transition-canvas {
       position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 30;
-      background: rgba(255, 77, 166, 0.18);
-      border: 1px solid rgba(255, 133, 193, 0.45);
-      color: #ffd6eb;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: background 0.2s, transform 0.2s;
-    }
-
-    .skip-btn:hover {
-      background: rgba(255, 77, 166, 0.35);
-      transform: translateY(-1px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
     }
 
     /* ================= STAGE 2: STARRY SKY & GUITAR CAT ================= */
@@ -924,8 +912,10 @@
     <div class="matrix-center">
       <div id="matrix-word" class="matrix-word">3</div>
     </div>
-    <button id="skip-intro-btn" class="skip-btn">Lewati Intro →</button>
   </section>
+
+  <!-- FLOWER TRANSITION OVERLAY -->
+  <canvas id="flower-transition-canvas"></canvas>
 
   <!-- STAGE 2: LANGIT BERBINTANG & KUCING MAIN GITAR -->
   <section id="stage-sky" class="stage">
@@ -1421,10 +1411,12 @@
         runHeartAnimation(hCanvas, hCtx);
       }, delay + 250));
 
-      // Transition to Starry Sky
+      // Transition with Flower Burst to Starry Sky
       introTimeouts.push(setTimeout(() => {
-        goToSkyStage();
-      }, delay + 3400));
+        playFlowerTransition(() => {
+          goToSkyStage();
+        });
+      }, delay + 3100));
     }
 
     function runHeartAnimation(canvas, ctx) {
@@ -1473,9 +1465,93 @@
       drawHeart();
     }
 
-    document.getElementById('skip-intro-btn').addEventListener('click', () => {
-      goToSkyStage();
-    });
+    function drawFlower(ctx, x, y, radius, petals, color, centerColor, rot, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((Math.PI * 2 * i) / petals);
+        ctx.beginPath();
+        ctx.ellipse(0, -radius * 0.55, radius * 0.38, radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = centerColor;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function playFlowerTransition(onMidpoint) {
+      const canvas = document.getElementById('flower-transition-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = 'block';
+
+      const colors = ['#ff4da6', '#ff85c1', '#ffb3d9', '#ffd166', '#e0aaff', '#ff758f', '#fff0f6'];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      const flowers = Array.from({ length: 120 }, (_, i) => {
+        const fromCenter = i < 70;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = fromCenter ? (Math.random() * 9 + 4) : (Math.random() * 3 + 1.5);
+        return {
+          x: fromCenter ? cx + (Math.random() - 0.5) * 40 : Math.random() * canvas.width,
+          y: fromCenter ? cy + (Math.random() - 0.5) * 40 : -30 - Math.random() * 200,
+          vx: fromCenter ? Math.cos(angle) * speed : (Math.random() - 0.5) * 2.5,
+          vy: fromCenter ? Math.sin(angle) * speed : Math.random() * 5 + 3.5,
+          radius: Math.random() * 18 + 12,
+          petals: Math.random() > 0.35 ? 5 : 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          centerColor: Math.random() > 0.5 ? '#ffd166' : '#fff7b2',
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.08,
+          scale: 0.2,
+          targetScale: Math.random() * 0.8 + 0.7
+        };
+      });
+
+      const startTime = performance.now();
+      let midpointCalled = false;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (elapsed >= 850 && !midpointCalled) {
+          midpointCalled = true;
+          if (typeof onMidpoint === 'function') onMidpoint();
+        }
+
+        const fadeOut = elapsed > 1650 ? Math.max(0, 1 - (elapsed - 1650) / 900) : 1;
+
+        flowers.forEach((f) => {
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += 0.06;
+          f.vx *= 0.992;
+          f.rot += f.vrot;
+          f.scale += (f.targetScale - f.scale) * 0.1;
+
+          drawFlower(ctx, f.x, f.y, f.radius * f.scale, f.petals, f.color, f.centerColor, f.rot, fadeOut);
+        });
+
+        if (elapsed < 2600) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.style.display = 'none';
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
 
     /* ================= STAGE 2: STARRY SKY & CANDLE TITLE ================= */
     let starsAnimId = null;
