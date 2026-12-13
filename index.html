@@ -548,7 +548,7 @@
       margin: 0 auto;
       user-select: none;
       touch-action: pan-y;
-      transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .book-wrapper.is-open {
@@ -567,13 +567,17 @@
       position: absolute;
       inset: 0;
       transform-origin: left center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease 0.16s;
       will-change: transform, opacity;
-      cursor: pointer;
+      cursor: grab;
+    }
+
+    .book-sheet:active {
+      cursor: grabbing;
     }
 
     .book-sheet.flipped {
-      transform: rotateY(-105deg);
+      transform: rotateY(-165deg) skewY(-1.5deg);
       opacity: 0;
       pointer-events: none;
     }
@@ -584,6 +588,21 @@
       border-radius: 6px 18px 18px 6px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
+    }
+
+    .book-face::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, rgba(255, 255, 255, 0.22) 14%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.07) 100%);
+      opacity: 0.25;
+      transition: opacity 0.45s ease;
+    }
+
+    .book-sheet.flipped .book-face::after,
+    .book-sheet.dragging .book-face::after {
+      opacity: 0.95;
     }
 
     .book-left-page {
@@ -2599,31 +2618,91 @@
       }
     }
 
-    // Swipe / drag support on book
+    // Real-time interactive swipe / drag page-turn on book
     (function setupBookSwipe() {
       const wrap = document.getElementById('book-wrapper');
       if (!wrap) return;
       let startX = 0;
       let isSwiping = false;
+      let activeDragSheet = null;
+      let dragDir = 0;
       let suppressNextClick = false;
+
+      function resetDragSheet() {
+        if (activeDragSheet) {
+          activeDragSheet.classList.remove('dragging');
+          activeDragSheet.style.transition = '';
+          activeDragSheet.style.transform = '';
+          activeDragSheet.style.opacity = '';
+          activeDragSheet = null;
+        }
+        dragDir = 0;
+      }
 
       wrap.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
         startX = e.clientX;
         isSwiping = true;
+        activeDragSheet = null;
+        dragDir = 0;
       });
 
-      wrap.addEventListener('pointerup', (e) => {
+      wrap.addEventListener('pointermove', (e) => {
+        if (!isSwiping) return;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) < 6) return;
+
+        const sheets = document.querySelectorAll('#memory-book .book-sheet');
+        const width = Math.max(wrap.clientWidth, 180);
+
+        if (diff < 0 && currentBookPage < totalBookSheets) {
+          if (dragDir !== 1) {
+            resetDragSheet();
+            dragDir = 1;
+            activeDragSheet = sheets[currentBookPage];
+          }
+          if (activeDragSheet) {
+            const progress = Math.min(1, Math.abs(diff) / (width * 0.85));
+            const angle = -progress * 135;
+            const skew = -progress * 2.2;
+            activeDragSheet.classList.add('dragging');
+            activeDragSheet.style.transition = 'none';
+            activeDragSheet.style.transform = `rotateY(${angle.toFixed(1)}deg) skewY(${skew.toFixed(2)}deg)`;
+            activeDragSheet.style.opacity = String(Math.max(0.25, 1 - progress * 0.65));
+          }
+        } else if (diff > 0 && currentBookPage > 0) {
+          if (dragDir !== -1) {
+            resetDragSheet();
+            dragDir = -1;
+            activeDragSheet = sheets[currentBookPage - 1];
+          }
+          if (activeDragSheet) {
+            const progress = Math.min(1, diff / (width * 0.85));
+            const angle = -135 + progress * 135;
+            const skew = -(1 - progress) * 2.2;
+            activeDragSheet.classList.add('dragging');
+            activeDragSheet.style.transition = 'none';
+            activeDragSheet.style.transform = `rotateY(${angle.toFixed(1)}deg) skewY(${skew.toFixed(2)}deg)`;
+            activeDragSheet.style.opacity = String(Math.min(1, 0.2 + progress * 0.8));
+          }
+        }
+      });
+
+      function endDrag(e) {
         if (!isSwiping) return;
         isSwiping = false;
         const diff = e.clientX - startX;
+        resetDragSheet();
         if (Math.abs(diff) > 35) {
           suppressNextClick = true;
-          setTimeout(() => { suppressNextClick = false; }, 120);
+          setTimeout(() => { suppressNextClick = false; }, 140);
           if (diff < 0) flipBook(1);
           else flipBook(-1);
         }
-      });
+      }
+
+      wrap.addEventListener('pointerup', endDrag);
+      wrap.addEventListener('pointercancel', endDrag);
 
       wrap.addEventListener('click', (e) => {
         if (suppressNextClick) {
