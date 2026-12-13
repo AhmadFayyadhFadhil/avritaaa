@@ -425,79 +425,233 @@
       font-size: 1.05rem;
     }
 
-    /* Photo Collage */
+    /* 3D Memory Book Album */
     .gallery-section {
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .gallery-heading {
       font-family: 'Playfair Display', Georgia, serif;
       font-size: clamp(1.5rem, 3.5vw, 2.1rem);
       color: #ffe3f1;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       text-shadow: 0 2px 14px rgba(255, 77, 166, 0.4);
     }
 
     .gallery-sub {
       color: #d8bfd8;
-      font-size: 0.96rem;
-      margin-bottom: 24px;
+      font-size: 0.94rem;
+      margin-bottom: 22px;
     }
 
-    .polaroid-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 24px;
-      align-items: start;
+    .book-wrapper {
+      perspective: 1800px;
+      width: min(90vw, 410px);
+      height: 490px;
+      position: relative;
+      margin: 0 auto;
+      user-select: none;
     }
 
-    .polaroid {
-      background: #fff;
-      padding: 12px 12px 18px;
-      border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+    .book {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .book-sheet {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
       cursor: pointer;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .book-sheet.flipped {
+      transform: rotateY(-178deg);
+    }
+
+    .book-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 6px 18px 18px 6px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 10px 0 22px rgba(0, 0, 0, 0.08);
+    }
+
+    .book-back {
+      transform: rotateY(180deg);
+      border-radius: 18px 6px 6px 18px;
+      background: linear-gradient(135deg, #fdf3f8, #f8e4ef);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #a66389;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      text-align: center;
+      border-right: 4px solid rgba(214, 28, 114, 0.15);
+    }
+
+    .book-cover-design {
+      background: linear-gradient(145deg, #8b1e54 0%, #591138 55%, #3c0925 100%);
+      border: 2px solid rgba(255, 209, 102, 0.55);
+      border-left: 14px solid #30061d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      color: #fff;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .book-cover-frame {
+      border: 1.5px dashed rgba(255, 209, 102, 0.65);
+      border-radius: 14px;
+      padding: 28px 20px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .book-cover-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.95rem;
+      color: #ffd166;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .book-cover-sub {
+      font-size: 1rem;
+      color: #ffd6eb;
+    }
+
+    .book-cover-hint {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+    }
+
+    .book-page-design {
+      background: #fffdf9;
+      border-left: 10px solid #f0dce7;
+      padding: 20px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #2c1e2e;
+    }
+
+    .book-photo-wrap {
+      width: 100%;
+      height: 315px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f5ebf2;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
       position: relative;
     }
 
-    .polaroid:nth-child(odd) { transform: rotate(-1.8deg); }
-    .polaroid:nth-child(even) { transform: rotate(1.6deg); }
-
-    .polaroid:hover {
-      transform: rotate(0deg) scale(1.04) translateY(-4px);
-      box-shadow: 0 20px 40px rgba(255, 77, 166, 0.3);
-      z-index: 4;
-    }
-
-    .polaroid::before {
-      content: '';
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 54px;
-      height: 16px;
-      background: rgba(255, 209, 102, 0.72);
-      border-radius: 2px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-    }
-
-    .polaroid img {
+    .book-photo-wrap img {
       width: 100%;
-      aspect-ratio: 4 / 4.2;
+      height: 100%;
       object-fit: cover;
-      border-radius: 6px;
       display: block;
-      background: #f5ebf2;
     }
 
-    .polaroid-caption {
-      margin-top: 10px;
-      color: #3d293f;
+    .book-zoom-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(20, 10, 26, 0.65);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
       font-weight: 700;
-      font-size: 0.92rem;
-      line-height: 1.35;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .book-caption {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.08rem;
+      color: #3d213d;
+      margin-top: 12px;
+      line-height: 1.4;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    .book-page-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a67c96;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .book-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .book-nav-btn {
+      background: rgba(255, 77, 166, 0.22);
+      border: 1px solid rgba(255, 133, 193, 0.45);
+      color: #ffe3f1;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, transform 0.2s, opacity 0.2s;
+    }
+
+    .book-nav-btn:hover:not(:disabled) {
+      background: rgba(255, 77, 166, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .book-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .book-indicator {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffd6eb;
+      min-width: 110px;
     }
 
     .card-footer-actions {
@@ -935,16 +1089,16 @@
   <script id="master-config" type="application/json">
 {
   "recipientName": "Alvrita",
-  "senderName": "Dari Seseorang yang Selalu Sayang Kamu ❤️",
+  "senderName": "With all my love, Fayyadh ❤️",
   "matrixWords": [
     "HAPPY",
     "BIRTHDAY",
     "TO",
     "YOU"
   ],
-  "cardBadge": "Special Birthday Wish ✨",
-  "cardTitle": "Selamat Ulang Tahun, Alvrita! 🎂",
-  "cardMessage": "Hari ini adalah hari yang spesial, karena di hari inilah seseorang yang paling berarti dalam hidupku lahir ke dunia.\n\nTerima kasih sudah menjadi alasan di balik setiap senyum dan tawa, sudah menemani di saat senang maupun susah, dan selalu menghadirkan warna indah di setiap hariku.\n\nSemoga di usia yang baru ini, semua impian dan harapanmu tercapai, selalu diberi kesehatan, kebahagiaan yang melimpah, dan cinta yang tak pernah berkurang.\n\nHappy birthday, Alvrita. Stay awesome & always be mine! 💕",
+  "cardBadge": "Happy Level Up Day ✨",
+  "cardTitle": "Happy Birthday, Alvrita Mylup! 🎂💕",
+  "cardMessage": "Hai Alvrita sayangg, selamat ulang tahun ya! 🥳✨\n\nMakasih udah lahir ke dunia dan jadi bagian paling seru di hidupku. Jujur, hari-hari bareng kamu itu selalu bikin senyum sendiri—dari hal-hal receh sampai momen random yang cuma kita berdua yang ngerti.\n\nDi umur yang baru ini, semoga kamu selalu sehat, makin bahagia, semua yang lagi kamu kejar pelan-pelan terwujud, dan jangan pernah capek sama aku yang kadang nyebelin ini ya hehe 🙈💕\n\nPokoknya aku selalu ada di sini buat kamu. Happy birthday sekali lagi, Mylup! ❤️",
   "musicMode": "url",
   "musicUrl": "serta-mulia.aac",
   "musicTitle": "Serta Mulia - Sal Priadi",
@@ -1077,9 +1231,16 @@
       </article>
 
       <section class="gallery-section">
-        <h2 class="gallery-heading">Kolase Kenangan Berdua 📸</h2>
-        <p class="gallery-sub">Klik foto untuk melihat lebih jelas</p>
-        <div id="polaroid-grid" class="polaroid-grid"></div>
+        <h2 class="gallery-heading">Buku Kenangan Kita 📖💕</h2>
+        <p class="gallery-sub">Klik buku atau tombol di bawah untuk membalik halaman</p>
+        <div class="book-wrapper">
+          <div id="memory-book" class="book"></div>
+        </div>
+        <div class="book-controls">
+          <button id="book-prev-btn" class="book-nav-btn">‹ Sebelumnya</button>
+          <span id="book-indicator" class="book-indicator">Sampul</span>
+          <button id="book-next-btn" class="book-nav-btn">Berikutnya ›</button>
+        </div>
       </section>
 
       <div class="card-footer-actions">
@@ -1773,30 +1934,129 @@
       goToCardStage();
     });
 
-    /* ================= STAGE 3: ROMANTIC CARD & PHOTO COLLAGE ================= */
+    /* ================= STAGE 3: ROMANTIC CARD & 3D MEMORY BOOK ================= */
     let bgHeartsAnimId = null;
+    let currentBookPage = 0;
+    let totalBookSheets = 0;
+
+    function updateBookState() {
+      const sheets = document.querySelectorAll('#memory-book .book-sheet');
+      sheets.forEach((sheet, idx) => {
+        if (idx < currentBookPage) {
+          sheet.classList.add('flipped');
+          sheet.style.zIndex = idx + 1;
+        } else {
+          sheet.classList.remove('flipped');
+          sheet.style.zIndex = totalBookSheets - idx + 1;
+        }
+      });
+
+      const prevBtn = document.getElementById('book-prev-btn');
+      const nextBtn = document.getElementById('book-next-btn');
+      const indicator = document.getElementById('book-indicator');
+
+      prevBtn.disabled = currentBookPage <= 0;
+      nextBtn.disabled = currentBookPage >= totalBookSheets;
+
+      if (currentBookPage === 0) {
+        indicator.textContent = 'Sampul Depan';
+      } else if (currentBookPage >= totalBookSheets) {
+        indicator.textContent = 'Halaman Penutup';
+      } else {
+        indicator.textContent = `Halaman ${currentBookPage} / ${Math.max(1, totalBookSheets - 1)}`;
+      }
+    }
+
+    function flipBook(delta) {
+      const next = currentBookPage + delta;
+      if (next >= 0 && next <= totalBookSheets) {
+        currentBookPage = next;
+        updateBookState();
+      }
+    }
+
+    document.getElementById('book-prev-btn').addEventListener('click', () => flipBook(-1));
+    document.getElementById('book-next-btn').addEventListener('click', () => flipBook(1));
 
     function renderCardContent() {
-      document.getElementById('card-badge').textContent = config.cardBadge || 'Special Birthday Wish ✨';
-      document.getElementById('card-title').textContent = config.cardTitle || `Selamat Ulang Tahun, ${config.recipientName}!`;
+      document.getElementById('card-badge').textContent = config.cardBadge || 'Happy Level Up Day ✨';
+      document.getElementById('card-title').textContent = config.cardTitle || `Happy Birthday, ${config.recipientName}!`;
       document.getElementById('card-message').textContent = config.cardMessage || '';
       document.getElementById('card-sender').textContent = config.senderName || '';
 
-      const grid = document.getElementById('polaroid-grid');
-      grid.innerHTML = '';
+      const book = document.getElementById('memory-book');
+      book.innerHTML = '';
+      currentBookPage = 0;
+
       const photos = config.photos || [];
+      const sheetsData = [];
+
+      // Sheet 0: Front Cover
+      sheetsData.push({ type: 'cover' });
+      // Photo pages
       photos.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'polaroid';
         const src = p.src && p.src.trim() ? p.src : makePlaceholderPhoto(p.caption, p.placeholderColor || '#ff85c1', idx + 1);
-        card.innerHTML = `
-          <img src="${src}" alt="Foto Kenangan ${idx + 1}" loading="lazy" />
-          <div class="polaroid-caption"></div>
-        `;
-        card.querySelector('.polaroid-caption').textContent = p.caption || '';
-        card.addEventListener('click', () => openLightbox(src, p.caption || ''));
-        grid.appendChild(card);
+        sheetsData.push({ type: 'photo', src, caption: p.caption || '', num: idx + 1 });
       });
+
+      totalBookSheets = sheetsData.length;
+
+      sheetsData.forEach((item, idx) => {
+        const sheet = document.createElement('div');
+        sheet.className = 'book-sheet';
+
+        const front = document.createElement('div');
+        front.className = 'book-face';
+
+        if (item.type === 'cover') {
+          front.classList.add('book-cover-design');
+          front.innerHTML = `
+            <div class="book-cover-frame">
+              <div style="font-size:2.4rem;">📖💕</div>
+              <div class="book-cover-title">Our Memory Book</div>
+              <div class="book-cover-sub">${config.recipientName || 'Alvrita'} &amp; Fayyadh</div>
+              <div class="book-cover-hint">Klik untuk membuka ✨</div>
+            </div>
+          `;
+        } else {
+          front.classList.add('book-page-design');
+          front.innerHTML = `
+            <div class="book-photo-wrap">
+              <img src="${item.src}" alt="Foto Kenangan ${item.num}" loading="lazy" />
+              <button class="book-zoom-btn" type="button">🔍 Perbesar</button>
+            </div>
+            <div class="book-caption"></div>
+            <div class="book-page-num">Halaman ${item.num}</div>
+          `;
+          front.querySelector('.book-caption').textContent = item.caption;
+          front.querySelector('.book-zoom-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox(item.src, item.caption);
+          });
+        }
+
+        const back = document.createElement('div');
+        back.className = 'book-face book-back';
+        back.innerHTML = idx === totalBookSheets - 1
+          ? '<div><div style="font-size:2rem; margin-bottom:10px;">🌸❤️🌸</div>Terima kasih sudah membaca setiap halaman kenangan kita.<br><br><small style="opacity:0.75;">Klik tombol Sebelumnya untuk membalik kembali</small></div>'
+          : '<div>✨ Every moment with you is my favorite memory ✨</div>';
+
+        sheet.appendChild(front);
+        sheet.appendChild(back);
+
+        sheet.addEventListener('click', () => {
+          if (sheet.classList.contains('flipped')) {
+            currentBookPage = idx;
+          } else {
+            currentBookPage = idx + 1;
+          }
+          updateBookState();
+        });
+
+        book.appendChild(sheet);
+      });
+
+      updateBookState();
     }
 
     function goToCardStage() {
