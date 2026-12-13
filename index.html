@@ -502,10 +502,8 @@
       transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
     }
 
-    @media (min-width: 860px) {
-      .book-wrapper.is-open {
-        transform: translateX(50%);
-      }
+    .book-wrapper.is-open {
+      transform: translateX(50%);
     }
 
     .book {
@@ -544,17 +542,63 @@
     @media (max-width: 859px) {
       #stage-book.active {
         justify-content: flex-start;
-        padding: 32px 14px 110px;
+        padding: 36px 12px 110px;
       }
 
-      .book-sheet {
-        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      .book-wrapper {
+        width: min(45vw, 195px);
+        height: clamp(275px, 44vh, 330px);
       }
 
-      .book-sheet.flipped {
-        transform: rotateY(-100deg) scale(0.94);
-        opacity: 0;
-        pointer-events: none;
+      .book-cover-design {
+        padding: 12px 10px;
+        border-left-width: 8px;
+      }
+
+      .book-cover-frame {
+        padding: 12px 8px;
+        gap: 6px;
+      }
+
+      .book-cover-frame svg {
+        width: 72px;
+        height: 58px;
+      }
+
+      .book-cover-title {
+        font-size: 1.05rem;
+      }
+
+      .book-cover-sub {
+        font-size: 0.78rem;
+      }
+
+      .book-back {
+        padding: 14px 10px;
+        font-size: 0.82rem;
+      }
+
+      .book-page-design {
+        padding: 10px 10px 12px;
+        border-left-width: 6px;
+      }
+
+      .book-photo-wrap {
+        height: clamp(140px, 23vh, 185px);
+      }
+
+      .book-zoom-btn {
+        padding: 3px 7px;
+        font-size: 0.65rem;
+      }
+
+      .book-caption {
+        font-size: 0.8rem;
+        margin-top: 8px;
+      }
+
+      .book-page-num {
+        font-size: 0.65rem;
       }
 
       .card-footer-actions {
